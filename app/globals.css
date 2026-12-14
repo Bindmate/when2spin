@@ -1,0 +1,27 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-slate-50 text-slate-900 font-sans antialiased selection:bg-sky-500 selection:text-white;
+  }
+}
+
+/* Grandma-Friendly High-Contrast UI Utilities */
+.tap-target-large {
+  min-height: 48px;
+  min-width: 48px;
+}
+
+/* Wheel Canvas container */
+.wheel-shadow {
+  box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.3), 0 0 15px rgba(2, 132, 199, 0.2);
+}
+
+/* Smooth drag selection prevention */
+.prevent-select {
+  -webkit-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}
