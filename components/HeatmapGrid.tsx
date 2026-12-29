@@ -74,6 +74,7 @@ export function HeatmapGrid({
           <div className="flex flex-wrap items-center gap-1.5 text-xs font-semibold">
             <span className="text-slate-500 mr-1">Quick Presets:</span>
             <button
+              type="button"
               onClick={() => onApplyPreset('all')}
               className="bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 px-2.5 py-1.5 rounded-lg shadow-2xs tap-target-large flex items-center gap-1.5"
             >
@@ -81,6 +82,7 @@ export function HeatmapGrid({
               <span>All Day</span>
             </button>
             <button
+              type="button"
               onClick={() => onApplyPreset('evenings')}
               className="bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 px-2.5 py-1.5 rounded-lg shadow-2xs tap-target-large flex items-center gap-1.5"
             >
@@ -88,6 +90,7 @@ export function HeatmapGrid({
               <span>Evenings (5PM+)</span>
             </button>
             <button
+              type="button"
               onClick={() => onApplyPreset('lunch')}
               className="bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 px-2.5 py-1.5 rounded-lg shadow-2xs tap-target-large flex items-center gap-1.5"
             >
@@ -95,6 +98,7 @@ export function HeatmapGrid({
               <span>Lunch (12-2PM)</span>
             </button>
             <button
+              type="button"
               onClick={() => onApplyPreset('clear')}
               className="bg-slate-200 hover:bg-slate-300 text-slate-700 px-2.5 py-1.5 rounded-lg tap-target-large flex items-center gap-1"
             >
@@ -105,8 +109,10 @@ export function HeatmapGrid({
         )}
 
         {/* View Mode Toggle: Grid vs List */}
-        <div className="flex items-center bg-slate-200 p-1 rounded-xl text-xs font-bold ml-auto">
+        <div role="group" aria-label="Availability view mode" className="flex items-center bg-slate-200 p-1 rounded-xl text-xs font-bold ml-auto">
           <button
+            type="button"
+            aria-pressed={viewMode === 'grid'}
             onClick={() => setViewMode('grid')}
             className={`px-3 py-1.5 rounded-lg flex items-center gap-1 transition-all ${
               viewMode === 'grid' ? 'bg-white text-sky-700 shadow-sm' : 'text-slate-600'
@@ -115,6 +121,8 @@ export function HeatmapGrid({
             <Layers className="w-3.5 h-3.5" aria-hidden="true" /> Grid View
           </button>
           <button
+            type="button"
+            aria-pressed={viewMode === 'list'}
             onClick={() => setViewMode('list')}
             className={`px-3 py-1.5 rounded-lg flex items-center gap-1 transition-all ${
               viewMode === 'list' ? 'bg-white text-sky-700 shadow-sm' : 'text-slate-600'

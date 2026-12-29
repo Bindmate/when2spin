@@ -268,8 +268,9 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
       <header className="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-xs">
         <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
           <button
+            type="button"
             onClick={() => router.push('/')}
-            className="flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-slate-900 transition-colors"
+            className="flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-slate-900 transition-colors rounded-lg px-2 py-1"
           >
             <ArrowLeft className="w-4 h-4" aria-hidden="true" /> Home
           </button>
@@ -398,16 +399,17 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
           <form onSubmit={handleSaveResponse} className="space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
               <div className="flex-1 max-w-sm">
-                <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
+                <label htmlFor="participant-name" className="block text-xs font-bold text-slate-700 uppercase mb-1">
                   Your Name (No password required)
                 </label>
                 <input
+                  id="participant-name"
                   type="text"
                   required
                   value={userName}
                   onChange={(e) => setUserName(e.target.value)}
                   placeholder="Enter your name"
-                  className="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 text-sm font-semibold tap-target-large"
+                  className="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 focus-visible:ring-2 focus-visible:ring-sky-600 text-sm font-semibold tap-target-large"
                 />
               </div>
 
@@ -447,12 +449,13 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
             {/* Optional Format Vote Selector when event allows voting */}
             {isEditing && !deadlineInfo?.isExpired && event.locationType === 'vote' && (
               <div className="flex flex-wrap items-center justify-between gap-3 pt-1 pb-2 border-b border-slate-100">
-                <div className="text-xs font-extrabold text-slate-700 uppercase">
+                <div id="format-vote-label" className="text-xs font-extrabold text-slate-700 uppercase">
                   Preferred Format Vote:
                 </div>
-                <div className="flex items-center gap-2">
+                <div role="group" aria-labelledby="format-vote-label" className="flex items-center gap-2">
                   <button
                     type="button"
+                    aria-pressed={formatVote === 'online'}
                     onClick={() => setFormatVote('online')}
                     className={`px-4 py-2 rounded-xl text-xs font-extrabold border transition-all tap-target-large inline-flex items-center gap-1.5 ${
                       formatVote === 'online'
@@ -465,6 +468,7 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
                   </button>
                   <button
                     type="button"
+                    aria-pressed={formatVote === 'in-person'}
                     onClick={() => setFormatVote('in-person')}
                     className={`px-4 py-2 rounded-xl text-xs font-extrabold border transition-all tap-target-large inline-flex items-center gap-1.5 ${
                       formatVote === 'in-person'
@@ -482,12 +486,13 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
             {/* Weight Painter Selector */}
             {isEditing && !deadlineInfo?.isExpired && (
               <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-                <div className="text-xs font-extrabold text-slate-700 uppercase">
+                <div id="weight-painter-label" className="text-xs font-extrabold text-slate-700 uppercase">
                   Select Tool & Tap Grid/List:
                 </div>
-                <div className="flex items-center gap-2">
+                <div role="group" aria-labelledby="weight-painter-label" className="flex items-center gap-2">
                   <button
                     type="button"
+                    aria-pressed={activeWeight === 2}
                     onClick={() => setActiveWeight(2)}
                     className={`px-4 py-2 rounded-xl text-xs font-extrabold transition-all border tap-target-large flex items-center gap-1.5 ${
                       activeWeight === 2
@@ -506,6 +511,7 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
 
                   <button
                     type="button"
+                    aria-pressed={activeWeight === 1}
                     onClick={() => setActiveWeight(1)}
                     className={`px-4 py-2 rounded-xl text-xs font-extrabold transition-all border tap-target-large flex items-center gap-1.5 ${
                       activeWeight === 1
@@ -524,6 +530,7 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
 
                   <button
                     type="button"
+                    aria-pressed={activeWeight === 0}
                     onClick={() => setActiveWeight(0)}
                     className={`px-4 py-2 rounded-xl text-xs font-extrabold transition-all border tap-target-large flex items-center gap-1.5 ${
                       activeWeight === 0
@@ -547,11 +554,11 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
 
         {/* Duration Filter Bar for Group Results */}
         <div className="bg-white rounded-2xl px-4 py-3 shadow-xs border border-slate-200 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-xs font-extrabold text-slate-700">
+          <div id="duration-filter-label" className="flex items-center gap-2 text-xs font-extrabold text-slate-700">
             <Timer className="w-4 h-4 text-sky-600" aria-hidden="true" />
             <span>Highlight Contiguous Blocks For:</span>
           </div>
-          <div className="flex items-center bg-slate-200 p-1 rounded-xl text-xs font-bold">
+          <div role="group" aria-labelledby="duration-filter-label" className="flex items-center bg-slate-200 p-1 rounded-xl text-xs font-bold">
             {[
               { mins: 30, label: '30m' },
               { mins: 60, label: '1h' },
@@ -561,6 +568,7 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
               <button
                 key={opt.mins}
                 type="button"
+                aria-pressed={selectedDuration === opt.mins}
                 onClick={() => setSelectedDuration(opt.mins)}
                 className={`px-3 py-1.5 rounded-lg transition-all ${
                   selectedDuration === opt.mins

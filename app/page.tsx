@@ -158,27 +158,29 @@ export default function HomePage() {
           <form onSubmit={handleCreate} className="space-y-6">
             {/* Title Input */}
             <div>
-              <label className="block text-sm font-extrabold text-slate-800 mb-2">
+              <label htmlFor="event-title" className="block text-sm font-extrabold text-slate-800 mb-2">
                 1. What are you planning?
               </label>
               <input
+                id="event-title"
                 type="text"
                 required
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="e.g. Board Game Night, Team Sync, Lunch"
-                className="w-full px-4 py-3.5 rounded-2xl border-2 border-slate-200 focus:border-sky-500 focus:ring-4 focus:ring-sky-500/10 text-base font-medium transition-all tap-target-large"
+                className="w-full px-4 py-3.5 rounded-2xl border-2 border-slate-200 focus:outline-none focus:border-sky-500 focus:ring-4 focus:ring-sky-500/10 focus-visible:ring-2 focus-visible:ring-sky-600 text-base font-medium transition-all tap-target-large"
               />
             </div>
 
             {/* Date Preset Selector */}
             <div>
-              <label className="block text-sm font-extrabold text-slate-800 mb-2 flex items-center gap-1.5">
+              <div id="date-preset-label" className="block text-sm font-extrabold text-slate-800 mb-2 flex items-center gap-1.5">
                 <Calendar className="w-4 h-4 text-sky-600" aria-hidden="true" /> 2. Choose Dates
-              </label>
-              <div className="grid grid-cols-2 gap-2">
+              </div>
+              <div role="group" aria-labelledby="date-preset-label" className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
+                  aria-pressed={datePreset === 'weekend'}
                   onClick={() => setDatePreset('weekend')}
                   className={`p-3.5 rounded-2xl border-2 text-left transition-all tap-target-large ${
                     datePreset === 'weekend'
@@ -192,6 +194,7 @@ export default function HomePage() {
 
                 <button
                   type="button"
+                  aria-pressed={datePreset === 'week'}
                   onClick={() => setDatePreset('week')}
                   className={`p-3.5 rounded-2xl border-2 text-left transition-all tap-target-large ${
                     datePreset === 'week'
@@ -207,12 +210,13 @@ export default function HomePage() {
 
             {/* Time Window Selector */}
             <div>
-              <label className="block text-sm font-extrabold text-slate-800 mb-2 flex items-center gap-1.5">
+              <div id="time-window-label" className="block text-sm font-extrabold text-slate-800 mb-2 flex items-center gap-1.5">
                 <Clock className="w-4 h-4 text-sky-600" aria-hidden="true" /> 3. Time Window
-              </label>
-              <div className="grid grid-cols-3 gap-2">
+              </div>
+              <div role="group" aria-labelledby="time-window-label" className="grid grid-cols-3 gap-2">
                 <button
                   type="button"
+                  aria-pressed={timePreset === 'work'}
                   onClick={() => setTimePreset('work')}
                   className={`p-3 rounded-xl border-2 text-center text-xs transition-all tap-target-large ${
                     timePreset === 'work'
@@ -229,6 +233,7 @@ export default function HomePage() {
 
                 <button
                   type="button"
+                  aria-pressed={timePreset === 'evening'}
                   onClick={() => setTimePreset('evening')}
                   className={`p-3 rounded-xl border-2 text-center text-xs transition-all tap-target-large ${
                     timePreset === 'evening'
@@ -245,6 +250,7 @@ export default function HomePage() {
 
                 <button
                   type="button"
+                  aria-pressed={timePreset === 'day'}
                   onClick={() => setTimePreset('day')}
                   className={`p-3 rounded-xl border-2 text-center text-xs transition-all tap-target-large ${
                     timePreset === 'day'
@@ -263,10 +269,10 @@ export default function HomePage() {
 
             {/* Meeting Duration Selector */}
             <div>
-              <label className="block text-sm font-extrabold text-slate-800 mb-2 flex items-center gap-1.5">
+              <div id="meeting-duration-label" className="block text-sm font-extrabold text-slate-800 mb-2 flex items-center gap-1.5">
                 <Timer className="w-4 h-4 text-sky-600" aria-hidden="true" /> 4. Meeting Duration
-              </label>
-              <div className="grid grid-cols-4 gap-2">
+              </div>
+              <div role="group" aria-labelledby="meeting-duration-label" className="grid grid-cols-4 gap-2">
                 {[
                   { mins: 30, label: '30 min' },
                   { mins: 60, label: '1 hour' },
@@ -276,6 +282,7 @@ export default function HomePage() {
                   <button
                     key={opt.mins}
                     type="button"
+                    aria-pressed={durationMinutes === opt.mins}
                     onClick={() => setDurationMinutes(opt.mins)}
                     className={`py-2.5 px-2 rounded-xl border-2 text-center text-xs transition-all tap-target-large ${
                       durationMinutes === opt.mins
@@ -293,10 +300,10 @@ export default function HomePage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
               {/* Format */}
               <div>
-                <label className="block text-xs font-extrabold text-slate-700 uppercase tracking-wide mb-2 flex items-center gap-1.5">
+                <div id="format-location-label" className="block text-xs font-extrabold text-slate-700 uppercase tracking-wide mb-2 flex items-center gap-1.5">
                   <MapPin className="w-3.5 h-3.5 text-sky-600" aria-hidden="true" /> Format / Location
-                </label>
-                <div className="grid grid-cols-3 gap-1.5">
+                </div>
+                <div role="group" aria-labelledby="format-location-label" className="grid grid-cols-3 gap-1.5">
                   {[
                     { id: 'online', label: 'Online', Icon: Monitor },
                     { id: 'in-person', label: 'In-Person', Icon: MapPin },
@@ -305,6 +312,7 @@ export default function HomePage() {
                     <button
                       key={f.id}
                       type="button"
+                      aria-pressed={locationType === f.id}
                       onClick={() => setLocationType(f.id as LocationType)}
                       className={`py-2 px-1.5 rounded-xl border-2 text-[11px] font-bold transition-all tap-target-large inline-flex items-center justify-center gap-1 ${
                         locationType === f.id
@@ -319,6 +327,12 @@ export default function HomePage() {
                 </div>
                 {locationType !== 'vote' && (
                   <input
+                    id="location-detail"
+                    aria-label={
+                      locationType === 'online'
+                        ? 'Online meeting platform or link (optional)'
+                        : 'In-person room or location details (optional)'
+                    }
                     type="text"
                     value={locationDetail}
                     onChange={(e) => setLocationDetail(e.target.value)}
@@ -327,17 +341,17 @@ export default function HomePage() {
                         ? 'e.g. Google Meet / Zoom (optional)'
                         : 'e.g. Room 302 / Campus Café (optional)'
                     }
-                    className="mt-2 w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-sky-500 focus:outline-none text-xs font-medium"
+                    className="mt-2 w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-sky-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 text-xs font-medium"
                   />
                 )}
               </div>
 
               {/* Response Deadline */}
               <div>
-                <label className="block text-xs font-extrabold text-slate-700 uppercase tracking-wide mb-2 flex items-center gap-1.5">
+                <div id="response-cutoff-label" className="block text-xs font-extrabold text-slate-700 uppercase tracking-wide mb-2 flex items-center gap-1.5">
                   <Hourglass className="w-3.5 h-3.5 text-sky-600" aria-hidden="true" /> Response Cutoff
-                </label>
-                <div className="grid grid-cols-4 gap-1.5">
+                </div>
+                <div role="group" aria-labelledby="response-cutoff-label" className="grid grid-cols-4 gap-1.5">
                   {[
                     { id: 'none', label: 'None' },
                     { id: '24h', label: '24h' },
@@ -347,6 +361,7 @@ export default function HomePage() {
                     <button
                       key={d.id}
                       type="button"
+                      aria-pressed={deadlinePreset === d.id}
                       onClick={() => setDeadlinePreset(d.id as any)}
                       className={`py-2 px-1 rounded-xl border-2 text-[11px] font-bold transition-all tap-target-large ${
                         deadlinePreset === d.id
@@ -360,10 +375,12 @@ export default function HomePage() {
                 </div>
                 {deadlinePreset === 'custom' && (
                   <input
+                    id="custom-deadline"
+                    aria-label="Custom response cutoff date and time"
                     type="datetime-local"
                     value={customDeadline}
                     onChange={(e) => setCustomDeadline(e.target.value)}
-                    className="mt-2 w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-sky-500 focus:outline-none text-xs font-medium"
+                    className="mt-2 w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-sky-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 text-xs font-medium"
                   />
                 )}
               </div>
