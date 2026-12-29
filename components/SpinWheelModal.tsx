@@ -182,58 +182,73 @@ export function SpinWheelModal({ isOpen, onClose, options, eventTitle }: Props) 
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/70 backdrop-blur-sm animate-fade-in">
-      <div className="bg-white rounded-3xl shadow-2xl max-w-lg w-full p-6 relative overflow-hidden border border-slate-100 flex flex-col items-center">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="spin-wheel-title"
+        className="bg-white rounded-3xl shadow-2xl max-w-lg w-full min-w-0 max-h-[92vh] overflow-y-auto overflow-x-hidden p-4 sm:p-6 relative border border-slate-100 flex flex-col items-center"
+      >
         {/* Close Button */}
         <button
+          type="button"
+          aria-label="Close tie-breaker wheel"
           onClick={onClose}
-          className="absolute top-4 right-4 p-2 text-slate-400 hover:text-slate-600 rounded-full hover:bg-slate-100 transition-colors tap-target-large"
+          className="absolute top-3 right-3 sm:top-4 sm:right-4 p-2 text-slate-400 hover:text-slate-600 rounded-full hover:bg-slate-100 transition-colors tap-target-large flex items-center justify-center"
         >
-          <X className="w-6 h-6" />
+          <X className="w-6 h-6" aria-hidden="true" />
         </button>
 
         {/* Title */}
-        <div className="text-center mb-4">
+        <div className="text-center mb-3 sm:mb-4 px-8 sm:px-6 min-w-0 w-full">
           <div className="inline-flex items-center gap-2 bg-sky-100 text-sky-800 font-bold px-3 py-1 rounded-full text-xs mb-2">
-            <Sparkles className="w-4 h-4 text-sky-600" /> Tie-Breaker Wheel
+            <Sparkles className="w-4 h-4 text-sky-600" aria-hidden="true" /> Tie-Breaker Wheel
           </div>
-          <h2 className="text-2xl font-black text-slate-900 tracking-tight">Spin to Decide!</h2>
-          <p className="text-xs text-slate-500 max-w-xs mx-auto mt-1">
+          <h2 id="spin-wheel-title" className="text-2xl font-black text-slate-900 tracking-tight">
+            Spin to Decide!
+          </h2>
+          <p className="text-xs text-slate-500 max-w-xs mx-auto mt-1 break-words">
             Randomly picks between optimal time slots for &quot;{eventTitle}&quot;
           </p>
         </div>
 
         {/* Canvas Wheel */}
-        <div className="relative my-2">
+        <div className="relative my-2 w-full flex justify-center">
           <canvas
             ref={canvasRef}
             width={340}
             height={340}
-            className="wheel-shadow rounded-full bg-white cursor-pointer"
+            role="img"
+            aria-label={`Tie-breaker wheel for ${eventTitle}`}
+            className="w-full max-w-[270px] sm:max-w-[340px] h-auto aspect-square wheel-shadow rounded-full bg-white cursor-pointer"
             onClick={handleSpin}
           />
         </div>
 
         {/* Winner Announcement or Spin Action */}
         {winner ? (
-          <div className="w-full mt-4 bg-gradient-to-r from-emerald-50 to-teal-50 border-2 border-emerald-300 rounded-2xl p-4 text-center animate-bounce-short">
+          <div className="w-full min-w-0 mt-4 bg-gradient-to-r from-emerald-50 to-teal-50 border-2 border-emerald-300 rounded-2xl p-4 text-center animate-bounce-short">
             <div className="flex items-center justify-center gap-2 text-emerald-700 font-bold text-sm">
-              <Trophy className="w-5 h-5 text-amber-500" /> Winning Time Slot!
+              <Trophy className="w-5 h-5 text-amber-500 flex-shrink-0" aria-hidden="true" /> Winning Time Slot!
             </div>
-            <div className="text-xl font-black text-emerald-900 mt-1">{winner.label}</div>
+            <div className="text-lg sm:text-xl font-black text-emerald-900 mt-1 break-words">
+              {winner.label}
+            </div>
             <p className="text-xs text-emerald-600 mt-0.5">
               Score: {winner.score} pts ({winner.availableCount} participants available)
             </p>
 
-            <div className="flex gap-2 mt-4">
+            <div className="flex flex-col sm:flex-row gap-2 mt-4">
               <button
+                type="button"
                 onClick={handleSpin}
-                className="flex-1 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold py-2.5 rounded-xl text-sm flex items-center justify-center gap-1.5 transition-colors tap-target-large"
+                className="flex-1 min-w-0 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold py-2.5 px-3 rounded-xl text-sm flex items-center justify-center gap-1.5 transition-colors tap-target-large"
               >
-                <RotateCw className="w-4 h-4" /> Spin Again
+                <RotateCw className="w-4 h-4 flex-shrink-0" aria-hidden="true" /> Spin Again
               </button>
               <button
+                type="button"
                 onClick={onClose}
-                className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-sm transition-colors tap-target-large"
+                className="flex-1 min-w-0 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-3 rounded-xl text-sm transition-colors tap-target-large"
               >
                 Accept Winner 🎉
               </button>
@@ -241,13 +256,14 @@ export function SpinWheelModal({ isOpen, onClose, options, eventTitle }: Props) 
           </div>
         ) : (
           <button
+            type="button"
             onClick={handleSpin}
             disabled={isSpinning}
-            className="w-full mt-4 bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white font-extrabold py-4 px-6 rounded-2xl shadow-lg hover:shadow-sky-500/25 transition-all text-lg flex items-center justify-center gap-2 disabled:opacity-50 tap-target-large"
+            className="w-full min-w-0 mt-4 bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white font-extrabold py-3.5 sm:py-4 px-4 sm:px-6 rounded-2xl shadow-lg hover:shadow-sky-500/25 transition-all text-base sm:text-lg flex items-center justify-center gap-2 disabled:opacity-50 tap-target-large"
           >
             {isSpinning ? (
               <>
-                <RotateCw className="w-6 h-6 animate-spin" /> Spinning...
+                <RotateCw className="w-6 h-6 animate-spin flex-shrink-0" aria-hidden="true" /> Spinning...
               </>
             ) : (
               <>
