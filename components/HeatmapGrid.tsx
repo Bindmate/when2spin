@@ -77,21 +77,21 @@ export function HeatmapGrid({
               onClick={() => onApplyPreset('all')}
               className="bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 px-2.5 py-1.5 rounded-lg shadow-2xs tap-target-large flex items-center gap-1.5"
             >
-              <Zap className="w-3.5 h-3.5 text-amber-500 flex-shrink-0" aria-hidden="true" />
+              <Zap className="w-3.5 h-3.5 text-slate-500 flex-shrink-0" aria-hidden="true" />
               <span>All Day</span>
             </button>
             <button
               onClick={() => onApplyPreset('evenings')}
               className="bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 px-2.5 py-1.5 rounded-lg shadow-2xs tap-target-large flex items-center gap-1.5"
             >
-              <Moon className="w-3.5 h-3.5 text-indigo-500 flex-shrink-0" aria-hidden="true" />
+              <Moon className="w-3.5 h-3.5 text-slate-500 flex-shrink-0" aria-hidden="true" />
               <span>Evenings (5PM+)</span>
             </button>
             <button
               onClick={() => onApplyPreset('lunch')}
               className="bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 px-2.5 py-1.5 rounded-lg shadow-2xs tap-target-large flex items-center gap-1.5"
             >
-              <Utensils className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" aria-hidden="true" />
+              <Utensils className="w-3.5 h-3.5 text-slate-500 flex-shrink-0" aria-hidden="true" />
               <span>Lunch (12-2PM)</span>
             </button>
             <button
@@ -134,7 +134,7 @@ export function HeatmapGrid({
             </span>
           </span>
           <span className="text-[11px] text-sky-700 font-semibold">
-            ★ Blue ring = Top contiguous match • Dimmed = Too short
+            ★ Blue ring = Top contiguous match • Dashed = Shorter than {formatDurationLabel(durationMinutes)}
           </span>
         </div>
       )}
@@ -181,8 +181,8 @@ export function HeatmapGrid({
                         bgClass = 'bg-emerald-500 border-emerald-600 text-white font-bold shadow-xs';
                         label = '✓ Preferred';
                       } else if (userWeight === 1) {
-                        bgClass = 'bg-amber-400 border-amber-500 text-slate-900 font-bold shadow-xs';
-                        label = 'If Needed';
+                        bgClass = 'bg-amber-100 border-2 border-dashed border-amber-500 text-amber-950 font-bold shadow-xs';
+                        label = '~ If Needed';
                       } else {
                         bgClass = 'bg-slate-100 hover:bg-slate-200 border-slate-200 text-slate-400';
                         label = '+';
@@ -194,26 +194,29 @@ export function HeatmapGrid({
 
                       if (score && score.availableCount > 0) {
                         if (ratio > 0.75) {
-                          bgClass = 'bg-emerald-600 text-white font-bold';
+                          bgClass = 'bg-emerald-600 border-emerald-700 text-white font-bold';
+                          label = `${score.availableCount}/${responses.length}`;
                         } else if (ratio > 0.4) {
-                          bgClass = 'bg-emerald-500 text-white font-semibold';
+                          bgClass = 'bg-emerald-500 border-emerald-600 text-white font-semibold';
+                          label = `${score.availableCount}/${responses.length}`;
                         } else if (ratio > 0.2) {
-                          bgClass = 'bg-emerald-300 text-emerald-950 font-medium';
+                          bgClass = 'bg-emerald-200 border-emerald-400 text-emerald-950 font-semibold';
+                          label = `${score.availableCount}/${responses.length}`;
                         } else {
-                          bgClass = 'bg-amber-200 text-amber-900 font-medium';
+                          bgClass = 'bg-amber-100 border-2 border-dashed border-amber-400 text-amber-950 font-semibold';
+                          label = `~ ${score.availableCount}/${responses.length}`;
                         }
-                        label = `${score.availableCount}/${responses.length}`;
 
                         if (durationMinutes > 30 && validContiguousSlotKeys) {
                           if (bestContiguousSlotKeys?.has(slotKey)) {
-                            bgClass += ' ring-2 ring-sky-500 ring-offset-1';
+                            bgClass += ' ring-2 ring-sky-600 ring-offset-1';
                             label = `★ ${score.availableCount}/${responses.length}`;
                           } else if (!validContiguousSlotKeys.has(slotKey)) {
-                            bgClass += ' opacity-35';
+                            bgClass = 'bg-slate-100 border-dashed border-slate-300 text-slate-600 font-medium';
                           }
                         }
                       } else {
-                        bgClass = 'bg-slate-100 text-slate-300';
+                        bgClass = 'bg-slate-100 border-slate-200 text-slate-300';
                         label = '-';
                       }
                     }

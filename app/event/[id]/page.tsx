@@ -306,31 +306,31 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
             {/* Metadata Badges: Duration, Location/Format, Response Deadline */}
             <div className="flex flex-wrap items-center gap-2 mt-3">
               {/* Duration Badge */}
-              <span className="inline-flex items-center gap-1.5 text-xs font-bold bg-indigo-50 text-indigo-800 border border-indigo-200 px-3 py-1 rounded-full">
-                <Timer className="w-3.5 h-3.5 text-indigo-600" aria-hidden="true" />
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200 px-3 py-1 rounded-full">
+                <Timer className="w-3.5 h-3.5 text-slate-500" aria-hidden="true" />
                 {formatDurationLabel(selectedDuration)} meeting
               </span>
 
               {/* Location / Format Badge */}
               {event.locationType === 'online' && (
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-1 rounded-full">
-                  <Monitor className="w-3.5 h-3.5 text-emerald-600" aria-hidden="true" />
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200 px-3 py-1 rounded-full">
+                  <Monitor className="w-3.5 h-3.5 text-slate-500" aria-hidden="true" />
                   Online{event.locationDetail ? ` • ${event.locationDetail}` : ''}
                 </span>
               )}
               {event.locationType === 'in-person' && (
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold bg-amber-50 text-amber-900 border border-amber-200 px-3 py-1 rounded-full">
-                  <MapPin className="w-3.5 h-3.5 text-amber-600" aria-hidden="true" />
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200 px-3 py-1 rounded-full">
+                  <MapPin className="w-3.5 h-3.5 text-slate-500" aria-hidden="true" />
                   In-Person{event.locationDetail ? ` • ${event.locationDetail}` : ''}
                 </span>
               )}
               {event.locationType === 'vote' && (
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold bg-purple-50 text-purple-900 border border-purple-200 px-3 py-1 rounded-full">
-                  <Vote className="w-3.5 h-3.5 text-purple-600" aria-hidden="true" />
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200 px-3 py-1 rounded-full">
+                  <Vote className="w-3.5 h-3.5 text-slate-500" aria-hidden="true" />
                   <span>Format Vote:</span>
-                  <Monitor className="w-3.5 h-3.5 text-purple-700" aria-hidden="true" />
+                  <Monitor className="w-3.5 h-3.5 text-slate-500" aria-hidden="true" />
                   <span>{onlineVotes} Online vs</span>
-                  <MapPin className="w-3.5 h-3.5 text-purple-700" aria-hidden="true" />
+                  <MapPin className="w-3.5 h-3.5 text-slate-500" aria-hidden="true" />
                   <span>{inPersonVotes} In-Person</span>
                 </span>
               )}
@@ -548,10 +548,10 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
         {/* Duration Filter Bar for Group Results */}
         <div className="bg-white rounded-2xl px-4 py-3 shadow-xs border border-slate-200 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2 text-xs font-extrabold text-slate-700">
-            <Timer className="w-4 h-4 text-indigo-600" aria-hidden="true" />
+            <Timer className="w-4 h-4 text-sky-600" aria-hidden="true" />
             <span>Highlight Contiguous Blocks For:</span>
           </div>
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center bg-slate-200 p-1 rounded-xl text-xs font-bold">
             {[
               { mins: 30, label: '30m' },
               { mins: 60, label: '1h' },
@@ -562,10 +562,10 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
                 key={opt.mins}
                 type="button"
                 onClick={() => setSelectedDuration(opt.mins)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${
+                className={`px-3 py-1.5 rounded-lg transition-all ${
                   selectedDuration === opt.mins
-                    ? 'bg-indigo-600 border-indigo-600 text-white shadow-xs'
-                    : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
+                    ? 'bg-white text-sky-700 shadow-sm'
+                    : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 {opt.label}
