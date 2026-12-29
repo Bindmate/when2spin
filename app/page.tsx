@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Sparkles, Calendar, Clock, ArrowRight, Zap, ShieldCheck, Timer, MapPin, Hourglass } from 'lucide-react';
+import { Sparkles, Calendar, Clock, ArrowRight, Zap, ShieldCheck, Timer, MapPin, Hourglass, Briefcase, Moon, Sun, Monitor, Vote } from 'lucide-react';
 import { getLocalTimezone } from '@/lib/utils';
 import { LocationType } from '@/lib/types';
 
@@ -131,7 +131,7 @@ export default function HomePage() {
         </div>
 
         <div className="inline-flex items-center gap-2 bg-sky-100/80 text-sky-800 text-xs font-bold px-3.5 py-1.5 rounded-full">
-          <Zap className="w-3.5 h-3.5 text-sky-600" /> Zero Friction • No Login
+          <Zap className="w-3.5 h-3.5 text-sky-600" aria-hidden="true" /> Zero Friction • No Login
         </div>
       </header>
 
@@ -174,7 +174,7 @@ export default function HomePage() {
             {/* Date Preset Selector */}
             <div>
               <label className="block text-sm font-extrabold text-slate-800 mb-2 flex items-center gap-1.5">
-                <Calendar className="w-4 h-4 text-sky-600" /> 2. Choose Dates
+                <Calendar className="w-4 h-4 text-sky-600" aria-hidden="true" /> 2. Choose Dates
               </label>
               <div className="grid grid-cols-2 gap-2">
                 <button
@@ -208,7 +208,7 @@ export default function HomePage() {
             {/* Time Window Selector */}
             <div>
               <label className="block text-sm font-extrabold text-slate-800 mb-2 flex items-center gap-1.5">
-                <Clock className="w-4 h-4 text-sky-600" /> 3. Time Window
+                <Clock className="w-4 h-4 text-sky-600" aria-hidden="true" /> 3. Time Window
               </label>
               <div className="grid grid-cols-3 gap-2">
                 <button
@@ -220,7 +220,10 @@ export default function HomePage() {
                       : 'border-slate-200 text-slate-700 font-medium'
                   }`}
                 >
-                  <div>💼 Work</div>
+                  <div className="inline-flex items-center justify-center gap-1.5">
+                    <Briefcase className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
+                    <span>Work</span>
+                  </div>
                   <div className="text-[10px] text-slate-400 mt-0.5">9 AM - 5 PM</div>
                 </button>
 
@@ -233,7 +236,10 @@ export default function HomePage() {
                       : 'border-slate-200 text-slate-700 font-medium'
                   }`}
                 >
-                  <div>🌙 Evening</div>
+                  <div className="inline-flex items-center justify-center gap-1.5">
+                    <Moon className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
+                    <span>Evening</span>
+                  </div>
                   <div className="text-[10px] text-slate-400 mt-0.5">5 PM - 10 PM</div>
                 </button>
 
@@ -246,7 +252,10 @@ export default function HomePage() {
                       : 'border-slate-200 text-slate-700 font-medium'
                   }`}
                 >
-                  <div>☀️ All Day</div>
+                  <div className="inline-flex items-center justify-center gap-1.5">
+                    <Sun className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
+                    <span>All Day</span>
+                  </div>
                   <div className="text-[10px] text-slate-400 mt-0.5">8 AM - 8 PM</div>
                 </button>
               </div>
@@ -255,7 +264,7 @@ export default function HomePage() {
             {/* Meeting Duration Selector */}
             <div>
               <label className="block text-sm font-extrabold text-slate-800 mb-2 flex items-center gap-1.5">
-                <Timer className="w-4 h-4 text-sky-600" /> 4. Meeting Duration
+                <Timer className="w-4 h-4 text-sky-600" aria-hidden="true" /> 4. Meeting Duration
               </label>
               <div className="grid grid-cols-4 gap-2">
                 {[
@@ -285,25 +294,26 @@ export default function HomePage() {
               {/* Format */}
               <div>
                 <label className="block text-xs font-extrabold text-slate-700 uppercase tracking-wide mb-2 flex items-center gap-1.5">
-                  <MapPin className="w-3.5 h-3.5 text-sky-600" /> Format / Location
+                  <MapPin className="w-3.5 h-3.5 text-sky-600" aria-hidden="true" /> Format / Location
                 </label>
                 <div className="grid grid-cols-3 gap-1.5">
                   {[
-                    { id: 'online', label: '💻 Online' },
-                    { id: 'in-person', label: '📍 In-Person' },
-                    { id: 'vote', label: '🗳️ Vote' },
+                    { id: 'online', label: 'Online', Icon: Monitor },
+                    { id: 'in-person', label: 'In-Person', Icon: MapPin },
+                    { id: 'vote', label: 'Vote', Icon: Vote },
                   ].map((f) => (
                     <button
                       key={f.id}
                       type="button"
                       onClick={() => setLocationType(f.id as LocationType)}
-                      className={`py-2 px-1.5 rounded-xl border-2 text-[11px] font-bold transition-all tap-target-large ${
+                      className={`py-2 px-1.5 rounded-xl border-2 text-[11px] font-bold transition-all tap-target-large inline-flex items-center justify-center gap-1 ${
                         locationType === f.id
                           ? 'border-sky-500 bg-sky-50 text-sky-900'
                           : 'border-slate-200 text-slate-600 hover:border-slate-300'
                       }`}
                     >
-                      {f.label}
+                      <f.Icon className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
+                      <span>{f.label}</span>
                     </button>
                   ))}
                 </div>
@@ -325,7 +335,7 @@ export default function HomePage() {
               {/* Response Deadline */}
               <div>
                 <label className="block text-xs font-extrabold text-slate-700 uppercase tracking-wide mb-2 flex items-center gap-1.5">
-                  <Hourglass className="w-3.5 h-3.5 text-sky-600" /> Response Cutoff
+                  <Hourglass className="w-3.5 h-3.5 text-sky-600" aria-hidden="true" /> Response Cutoff
                 </label>
                 <div className="grid grid-cols-4 gap-1.5">
                   {[
@@ -369,7 +379,7 @@ export default function HomePage() {
                 'Creating Event...'
               ) : (
                 <>
-                  Create Event & Share <ArrowRight className="w-5 h-5" />
+                  Create Event & Share <ArrowRight className="w-5 h-5" aria-hidden="true" />
                 </>
               )}
             </button>
@@ -380,7 +390,7 @@ export default function HomePage() {
         <div className="grid grid-cols-3 gap-4 mt-8 text-center">
           <div className="p-3">
             <div className="w-8 h-8 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-2">
-              <Zap className="w-4 h-4" />
+              <Zap className="w-4 h-4" aria-hidden="true" />
             </div>
             <div className="text-xs font-bold text-slate-800">Zero Signup</div>
             <div className="text-[11px] text-slate-500">Instant start</div>
@@ -388,7 +398,7 @@ export default function HomePage() {
 
           <div className="p-3">
             <div className="w-8 h-8 rounded-full bg-sky-100 text-sky-600 flex items-center justify-center mx-auto mb-2">
-              <Sparkles className="w-4 h-4" />
+              <Sparkles className="w-4 h-4" aria-hidden="true" />
             </div>
             <div className="text-xs font-bold text-slate-800">Spin Tie-Breaker</div>
             <div className="text-[11px] text-slate-500">Instant decisions</div>
@@ -396,7 +406,7 @@ export default function HomePage() {
 
           <div className="p-3">
             <div className="w-8 h-8 rounded-full bg-purple-100 text-purple-600 flex items-center justify-center mx-auto mb-2">
-              <ShieldCheck className="w-4 h-4" />
+              <ShieldCheck className="w-4 h-4" aria-hidden="true" />
             </div>
             <div className="text-xs font-bold text-slate-800">Ephemeral Storage</div>
             <div className="text-[11px] text-slate-500">Auto-cleans in 14d</div>

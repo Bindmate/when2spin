@@ -18,6 +18,9 @@ import {
   MapPin,
   Hourglass,
   Lock,
+  Monitor,
+  Vote,
+  Pencil,
 } from 'lucide-react';
 import { EventData, UserResponse, AvailabilityWeight, TimeSlotScore, TieOption } from '@/lib/types';
 import {
@@ -194,7 +197,7 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
     return (
       <div className="min-h-screen flex items-center justify-center p-4 bg-slate-50">
         <div className="bg-white rounded-3xl shadow-xl p-8 max-w-md w-full text-center">
-          <div className="text-4xl mb-3">⏳</div>
+          <Hourglass className="w-10 h-10 text-sky-600 mx-auto mb-3" aria-hidden="true" />
           <h2 className="text-2xl font-black text-slate-800">Event Not Found</h2>
           <p className="text-sm text-slate-500 mt-2">{error || 'This event does not exist.'}</p>
           <button
@@ -268,7 +271,7 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
             onClick={() => router.push('/')}
             className="flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-slate-900 transition-colors"
           >
-            <ArrowLeft className="w-4 h-4" /> Home
+            <ArrowLeft className="w-4 h-4" aria-hidden="true" /> Home
           </button>
 
           <div className="flex items-center gap-3">
@@ -280,7 +283,7 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
               onClick={handleCopyLink}
               className="bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow-sm transition-all tap-target-large cursor-pointer"
             >
-              {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+              {copied ? <Check className="w-4 h-4" aria-hidden="true" /> : <Copy className="w-4 h-4" aria-hidden="true" />}
               {copied ? 'Copied!' : 'Share Link'}
             </button>
           </div>
@@ -293,7 +296,7 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
         <div className="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="inline-flex items-center gap-1.5 text-xs font-bold text-sky-600 bg-sky-50 px-3 py-1 rounded-full mb-2">
-              <Calendar className="w-3.5 h-3.5" /> Event Scheduling
+              <Calendar className="w-3.5 h-3.5" aria-hidden="true" /> Event Scheduling
             </div>
             <h1 className="text-3xl font-black text-slate-900 tracking-tight">{event.title}</h1>
             {event.description && (
@@ -304,25 +307,31 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
             <div className="flex flex-wrap items-center gap-2 mt-3">
               {/* Duration Badge */}
               <span className="inline-flex items-center gap-1.5 text-xs font-bold bg-indigo-50 text-indigo-800 border border-indigo-200 px-3 py-1 rounded-full">
-                <Timer className="w-3.5 h-3.5 text-indigo-600" />
+                <Timer className="w-3.5 h-3.5 text-indigo-600" aria-hidden="true" />
                 {formatDurationLabel(selectedDuration)} meeting
               </span>
 
               {/* Location / Format Badge */}
               {event.locationType === 'online' && (
                 <span className="inline-flex items-center gap-1.5 text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-1 rounded-full">
-                  💻 Online{event.locationDetail ? ` • ${event.locationDetail}` : ''}
+                  <Monitor className="w-3.5 h-3.5 text-emerald-600" aria-hidden="true" />
+                  Online{event.locationDetail ? ` • ${event.locationDetail}` : ''}
                 </span>
               )}
               {event.locationType === 'in-person' && (
                 <span className="inline-flex items-center gap-1.5 text-xs font-bold bg-amber-50 text-amber-900 border border-amber-200 px-3 py-1 rounded-full">
-                  <MapPin className="w-3.5 h-3.5 text-amber-600" />
+                  <MapPin className="w-3.5 h-3.5 text-amber-600" aria-hidden="true" />
                   In-Person{event.locationDetail ? ` • ${event.locationDetail}` : ''}
                 </span>
               )}
               {event.locationType === 'vote' && (
                 <span className="inline-flex items-center gap-1.5 text-xs font-bold bg-purple-50 text-purple-900 border border-purple-200 px-3 py-1 rounded-full">
-                  🗳️ Format Vote: 💻 {onlineVotes} Online vs 📍 {inPersonVotes} In-Person
+                  <Vote className="w-3.5 h-3.5 text-purple-600" aria-hidden="true" />
+                  <span>Format Vote:</span>
+                  <Monitor className="w-3.5 h-3.5 text-purple-700" aria-hidden="true" />
+                  <span>{onlineVotes} Online vs</span>
+                  <MapPin className="w-3.5 h-3.5 text-purple-700" aria-hidden="true" />
+                  <span>{inPersonVotes} In-Person</span>
                 </span>
               )}
 
@@ -338,9 +347,9 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
                   }`}
                 >
                   {deadlineInfo.isExpired ? (
-                    <Lock className="w-3.5 h-3.5 text-rose-600" />
+                    <Lock className="w-3.5 h-3.5 text-rose-600" aria-hidden="true" />
                   ) : (
-                    <Hourglass className="w-3.5 h-3.5 text-amber-600" />
+                    <Hourglass className="w-3.5 h-3.5 text-amber-600" aria-hidden="true" />
                   )}
                   {deadlineInfo.isExpired
                     ? `Responses closed (${deadlineInfo.deadlineText})`
@@ -350,9 +359,18 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
             </div>
 
             <div className="flex flex-wrap items-center gap-4 text-xs text-slate-500 mt-3 font-medium">
-              <span>📅 {event.dates.length} Days Selected</span>
-              <span>⏰ {formatTime12h(event.timeStart)} - {formatTime12h(event.timeEnd)}</span>
-              <span>👥 {responses.length} Participant{responses.length === 1 ? '' : 's'}</span>
+              <span className="inline-flex items-center gap-1.5">
+                <Calendar className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
+                {event.dates.length} Days Selected
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Clock className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
+                {formatTime12h(event.timeStart)} - {formatTime12h(event.timeEnd)}
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Users className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
+                {responses.length} Participant{responses.length === 1 ? '' : 's'}
+              </span>
             </div>
           </div>
 
@@ -396,23 +414,31 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
               <div className="flex items-center gap-2">
                 {deadlineInfo?.isExpired ? (
                   <div className="bg-rose-50 border border-rose-200 text-rose-800 font-bold px-4 py-2.5 rounded-xl text-xs flex items-center gap-1.5">
-                    <Lock className="w-4 h-4" /> Cutoff Passed (View Only)
+                    <Lock className="w-4 h-4" aria-hidden="true" /> Cutoff Passed (View Only)
                   </div>
                 ) : isEditing ? (
                   <button
                     type="submit"
                     disabled={isSaving}
-                    className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-3 rounded-xl text-sm shadow-md transition-all tap-target-large cursor-pointer"
+                    className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-3 rounded-xl text-sm shadow-md transition-all tap-target-large cursor-pointer inline-flex items-center justify-center gap-1.5"
                   >
-                    {isSaving ? 'Saving...' : '✓ Save My Availability'}
+                    {isSaving ? (
+                      'Saving...'
+                    ) : (
+                      <>
+                        <Check className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
+                        <span>Save My Availability</span>
+                      </>
+                    )}
                   </button>
                 ) : (
                   <button
                     type="button"
                     onClick={() => setIsEditing(true)}
-                    className="bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold px-5 py-3 rounded-xl text-sm transition-all tap-target-large cursor-pointer"
+                    className="bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold px-5 py-3 rounded-xl text-sm transition-all tap-target-large cursor-pointer inline-flex items-center justify-center gap-1.5"
                   >
-                    ✏️ Edit My Availability
+                    <Pencil className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
+                    <span>Edit My Availability</span>
                   </button>
                 )}
               </div>
@@ -428,24 +454,26 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
                   <button
                     type="button"
                     onClick={() => setFormatVote('online')}
-                    className={`px-4 py-2 rounded-xl text-xs font-extrabold border transition-all tap-target-large ${
+                    className={`px-4 py-2 rounded-xl text-xs font-extrabold border transition-all tap-target-large inline-flex items-center gap-1.5 ${
                       formatVote === 'online'
                         ? 'bg-emerald-500 border-emerald-600 text-white shadow-xs'
                         : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
                     }`}
                   >
-                    💻 Prefer Online
+                    <Monitor className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
+                    <span>Prefer Online</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => setFormatVote('in-person')}
-                    className={`px-4 py-2 rounded-xl text-xs font-extrabold border transition-all tap-target-large ${
+                    className={`px-4 py-2 rounded-xl text-xs font-extrabold border transition-all tap-target-large inline-flex items-center gap-1.5 ${
                       formatVote === 'in-person'
                         ? 'bg-amber-400 border-amber-500 text-slate-900 shadow-xs'
                         : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
                     }`}
                   >
-                    📍 Prefer In-Person
+                    <MapPin className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
+                    <span>Prefer In-Person</span>
                   </button>
                 </div>
               </div>
@@ -467,7 +495,13 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
                         : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
                     }`}
                   >
-                    🟢 Preferred (2 pts)
+                    <span
+                      className={`w-2.5 h-2.5 rounded-full flex-shrink-0 ${
+                        activeWeight === 2 ? 'bg-white ring-2 ring-emerald-700/30' : 'bg-emerald-500'
+                      }`}
+                      aria-hidden="true"
+                    />
+                    <span>Preferred (2 pts)</span>
                   </button>
 
                   <button
@@ -479,7 +513,13 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
                         : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
                     }`}
                   >
-                    🟡 Flexible (1 pt)
+                    <span
+                      className={`w-2.5 h-2.5 rounded-full flex-shrink-0 ${
+                        activeWeight === 1 ? 'bg-amber-950/80' : 'bg-amber-400 ring-1 ring-amber-500/40'
+                      }`}
+                      aria-hidden="true"
+                    />
+                    <span>Flexible (1 pt)</span>
                   </button>
 
                   <button
@@ -491,7 +531,13 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
                         : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
                     }`}
                   >
-                    ⚪ Unavailable (0 pts)
+                    <span
+                      className={`w-2.5 h-2.5 rounded-full flex-shrink-0 border ${
+                        activeWeight === 0 ? 'bg-slate-300 border-white/60' : 'bg-slate-200 border-slate-400'
+                      }`}
+                      aria-hidden="true"
+                    />
+                    <span>Unavailable (0 pts)</span>
                   </button>
                 </div>
               </div>
@@ -502,7 +548,7 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
         {/* Duration Filter Bar for Group Results */}
         <div className="bg-white rounded-2xl px-4 py-3 shadow-xs border border-slate-200 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2 text-xs font-extrabold text-slate-700">
-            <Timer className="w-4 h-4 text-indigo-600" />
+            <Timer className="w-4 h-4 text-indigo-600" aria-hidden="true" />
             <span>Highlight Contiguous Blocks For:</span>
           </div>
           <div className="flex items-center gap-1.5">
@@ -548,7 +594,7 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
         {topWindow && topWindow.availableCount > 0 && (
           <div className="bg-white rounded-3xl p-6 shadow-sm border border-slate-200">
             <h3 className="text-base font-extrabold text-slate-900 mb-3 flex items-center gap-2">
-              <Trophy className="w-5 h-5 text-amber-500" /> Best Recommended {formatDurationLabel(selectedDuration)} Window
+              <Trophy className="w-5 h-5 text-amber-500" aria-hidden="true" /> Best Recommended {formatDurationLabel(selectedDuration)} Window
             </h3>
             <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
