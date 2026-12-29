@@ -296,94 +296,91 @@ export default function HomePage() {
               </div>
             </div>
 
-            {/* Location / Format & Response Deadline */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
-              {/* Format */}
-              <div>
-                <div id="format-location-label" className="block text-xs font-extrabold text-slate-700 uppercase tracking-wide mb-2 flex items-center gap-1.5">
-                  <MapPin className="w-3.5 h-3.5 text-sky-600" aria-hidden="true" /> Format / Location
-                </div>
-                <div role="group" aria-labelledby="format-location-label" className="grid grid-cols-3 gap-1.5">
-                  {[
-                    { id: 'online', label: 'Online', Icon: Monitor },
-                    { id: 'in-person', label: 'In-Person', Icon: MapPin },
-                    { id: 'vote', label: 'Vote', Icon: Vote },
-                  ].map((f) => (
-                    <button
-                      key={f.id}
-                      type="button"
-                      aria-pressed={locationType === f.id}
-                      onClick={() => setLocationType(f.id as LocationType)}
-                      className={`py-2 px-1.5 rounded-xl border-2 text-[11px] font-bold transition-all tap-target-large inline-flex items-center justify-center gap-1 ${
-                        locationType === f.id
-                          ? 'border-sky-500 bg-sky-50 text-sky-900'
-                          : 'border-slate-200 text-slate-600 hover:border-slate-300'
-                      }`}
-                    >
-                      <f.Icon className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
-                      <span>{f.label}</span>
-                    </button>
-                  ))}
-                </div>
-                {locationType !== 'vote' && (
-                  <input
-                    id="location-detail"
-                    aria-label={
-                      locationType === 'online'
-                        ? 'Online meeting platform or link (optional)'
-                        : 'In-person room or location details (optional)'
-                    }
-                    type="text"
-                    value={locationDetail}
-                    onChange={(e) => setLocationDetail(e.target.value)}
-                    placeholder={
-                      locationType === 'online'
-                        ? 'e.g. Google Meet / Zoom (optional)'
-                        : 'e.g. Room 302 / Campus Café (optional)'
-                    }
-                    className="mt-2 w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-sky-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 text-xs font-medium"
-                  />
-                )}
+            {/* Format / Location */}
+            <div>
+              <div id="format-location-label" className="block text-sm font-extrabold text-slate-800 mb-2 flex items-center gap-1.5">
+                <MapPin className="w-4 h-4 text-sky-600" aria-hidden="true" /> 5. Format / Location
               </div>
+              <div role="group" aria-labelledby="format-location-label" className="grid grid-cols-3 gap-2">
+                {[
+                  { id: 'online', label: 'Online', Icon: Monitor },
+                  { id: 'in-person', label: 'In-Person', Icon: MapPin },
+                  { id: 'vote', label: 'Vote', Icon: Vote },
+                ].map((f) => (
+                  <button
+                    key={f.id}
+                    type="button"
+                    aria-pressed={locationType === f.id}
+                    onClick={() => setLocationType(f.id as LocationType)}
+                    className={`py-2.5 px-3 rounded-xl border-2 text-xs sm:text-sm transition-all tap-target-large inline-flex items-center justify-center gap-1.5 ${
+                      locationType === f.id
+                        ? 'border-sky-500 bg-sky-50/50 text-sky-900 font-bold'
+                        : 'border-slate-200 text-slate-700 font-medium hover:border-slate-300'
+                    }`}
+                  >
+                    <f.Icon className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
+                    <span>{f.label}</span>
+                  </button>
+                ))}
+              </div>
+              {locationType !== 'vote' && (
+                <input
+                  id="location-detail"
+                  aria-label={
+                    locationType === 'online'
+                      ? 'Online meeting platform or link (optional)'
+                      : 'In-person room or location details (optional)'
+                  }
+                  type="text"
+                  value={locationDetail}
+                  onChange={(e) => setLocationDetail(e.target.value)}
+                  placeholder={
+                    locationType === 'online'
+                      ? 'e.g. Google Meet / Zoom (optional)'
+                      : 'e.g. Room 302 / Campus Café (optional)'
+                  }
+                  className="mt-2.5 w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 focus:border-sky-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 text-sm font-medium tap-target-large"
+                />
+              )}
+            </div>
 
-              {/* Response Deadline */}
-              <div>
-                <div id="response-cutoff-label" className="block text-xs font-extrabold text-slate-700 uppercase tracking-wide mb-2 flex items-center gap-1.5">
-                  <Hourglass className="w-3.5 h-3.5 text-sky-600" aria-hidden="true" /> Response Cutoff
-                </div>
-                <div role="group" aria-labelledby="response-cutoff-label" className="grid grid-cols-4 gap-1.5">
-                  {[
-                    { id: 'none', label: 'None' },
-                    { id: '24h', label: '24h' },
-                    { id: '48h', label: '48h' },
-                    { id: 'custom', label: 'Custom' },
-                  ].map((d) => (
-                    <button
-                      key={d.id}
-                      type="button"
-                      aria-pressed={deadlinePreset === d.id}
-                      onClick={() => setDeadlinePreset(d.id as any)}
-                      className={`py-2 px-1 rounded-xl border-2 text-[11px] font-bold transition-all tap-target-large ${
-                        deadlinePreset === d.id
-                          ? 'border-sky-500 bg-sky-50 text-sky-900'
-                          : 'border-slate-200 text-slate-600 hover:border-slate-300'
-                      }`}
-                    >
-                      {d.label}
-                    </button>
-                  ))}
-                </div>
-                {deadlinePreset === 'custom' && (
-                  <input
-                    id="custom-deadline"
-                    aria-label="Custom response cutoff date and time"
-                    type="datetime-local"
-                    value={customDeadline}
-                    onChange={(e) => setCustomDeadline(e.target.value)}
-                    className="mt-2 w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-sky-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 text-xs font-medium"
-                  />
-                )}
+            {/* Response Cutoff */}
+            <div>
+              <div id="response-cutoff-label" className="block text-sm font-extrabold text-slate-800 mb-2 flex items-center gap-1.5">
+                <Hourglass className="w-4 h-4 text-sky-600" aria-hidden="true" /> 6. Response Cutoff
               </div>
+              <div role="group" aria-labelledby="response-cutoff-label" className="grid grid-cols-4 gap-2">
+                {[
+                  { id: 'none', label: 'None' },
+                  { id: '24h', label: '24h' },
+                  { id: '48h', label: '48h' },
+                  { id: 'custom', label: 'Custom' },
+                ].map((d) => (
+                  <button
+                    key={d.id}
+                    type="button"
+                    aria-pressed={deadlinePreset === d.id}
+                    onClick={() => setDeadlinePreset(d.id as any)}
+                    className={`py-2.5 px-2 rounded-xl border-2 text-center text-xs sm:text-sm transition-all tap-target-large ${
+                      deadlinePreset === d.id
+                        ? 'border-sky-500 bg-sky-50/50 text-sky-900 font-bold'
+                        : 'border-slate-200 text-slate-700 font-medium hover:border-slate-300'
+                    }`}
+                  >
+                    {d.label}
+                  </button>
+                ))}
+              </div>
+              {deadlinePreset === 'custom' && (
+                <input
+                  id="custom-deadline"
+                  aria-label="Custom response cutoff date and time"
+                  type="datetime-local"
+                  value={customDeadline}
+                  onChange={(e) => setCustomDeadline(e.target.value)}
+                  className="mt-2.5 w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 focus:border-sky-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 text-sm font-medium tap-target-large"
+                />
+              )}
             </div>
 
             {/* Instant Submit Button */}
