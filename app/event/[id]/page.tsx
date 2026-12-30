@@ -51,7 +51,6 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
   const [userName, setUserName] = useState('');
   const [userAvailability, setUserAvailability] = useState<Record<string, AvailabilityWeight>>({});
   const [formatVote, setFormatVote] = useState<'online' | 'in-person' | undefined>(undefined);
-  const [activeWeight, setActiveWeight] = useState<AvailabilityWeight>(2); // Default to Preferred (2)
   const [selectedDuration, setSelectedDuration] = useState<number>(30);
   const [displayTimezone, setDisplayTimezone] = useState(getLocalTimezone());
   const [copied, setCopied] = useState(false);
@@ -115,11 +114,18 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
     setTimeout(() => setCopied(false), 2500);
   };
 
-  const handleSlotChange = (slotKey: string, weight: AvailabilityWeight) => {
-    setUserAvailability((prev) => ({
-      ...prev,
-      [slotKey]: weight,
-    }));
+  const handleSlotsChange = (slotKeys: string[], weight: AvailabilityWeight) => {
+    setUserAvailability((prev) => {
+      const next = { ...prev };
+      for (const key of slotKeys) {
+        if (weight === 0) {
+          delete next[key];
+        } else {
+          next[key] = weight;
+        }
+      }
+      return next;
+    });
   };
 
   const handleApplyPreset = (type: 'all' | 'evenings' | 'lunch' | 'clear') => {
@@ -135,11 +141,11 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
         if (type === 'clear') {
           delete newAvail[slotKey];
         } else if (type === 'all') {
-          newAvail[slotKey] = activeWeight;
+          newAvail[slotKey] = 2;
         } else if (type === 'evenings' && h >= 17) {
-          newAvail[slotKey] = activeWeight;
+          newAvail[slotKey] = 2;
         } else if (type === 'lunch' && h >= 12 && h < 14) {
-          newAvail[slotKey] = activeWeight;
+          newAvail[slotKey] = 2;
         }
       }
     }
@@ -397,7 +403,7 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
         {/* Guest Input Form & Painter Tools */}
         <div className="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 space-y-4">
           <form onSubmit={handleSaveResponse} className="space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+            <div className={`flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${isEditing && !deadlineInfo?.isExpired && event.locationType === 'vote' ? 'border-b border-slate-100 pb-4' : ''}`}>
               <div className="flex-1 max-w-sm">
                 <label htmlFor="participant-name" className="block text-xs font-bold text-slate-700 uppercase mb-1">
                   Your Name (No password required)
@@ -483,72 +489,6 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
               </div>
             )}
 
-            {/* Weight Painter Selector */}
-            {isEditing && !deadlineInfo?.isExpired && (
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-2">
-                <div id="weight-painter-label" className="text-xs font-extrabold text-slate-700 uppercase">
-                  Select Tool & Tap Grid/List:
-                </div>
-                <div role="group" aria-labelledby="weight-painter-label" className="grid grid-cols-1 sm:grid-cols-3 gap-2 w-full sm:w-auto">
-                  <button
-                    type="button"
-                    aria-pressed={activeWeight === 2}
-                    onClick={() => setActiveWeight(2)}
-                    className={`px-4 py-2 rounded-xl text-xs font-extrabold transition-all border tap-target-large flex items-center justify-center sm:justify-start gap-1.5 whitespace-nowrap ${
-                      activeWeight === 2
-                        ? 'bg-emerald-500 border-emerald-600 text-white ring-2 ring-emerald-500/30 shadow-xs'
-                        : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
-                    }`}
-                  >
-                    <span
-                      className={`w-2.5 h-2.5 rounded-full flex-shrink-0 ${
-                        activeWeight === 2 ? 'bg-white ring-2 ring-emerald-700/30' : 'bg-emerald-500'
-                      }`}
-                      aria-hidden="true"
-                    />
-                    <span>Preferred (2 pts)</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    aria-pressed={activeWeight === 1}
-                    onClick={() => setActiveWeight(1)}
-                    className={`px-4 py-2 rounded-xl text-xs font-extrabold transition-all border tap-target-large flex items-center justify-center sm:justify-start gap-1.5 whitespace-nowrap ${
-                      activeWeight === 1
-                        ? 'bg-amber-400 border-amber-500 text-slate-900 ring-2 ring-amber-500/30 shadow-xs'
-                        : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
-                    }`}
-                  >
-                    <span
-                      className={`w-2.5 h-2.5 rounded-full flex-shrink-0 ${
-                        activeWeight === 1 ? 'bg-amber-950/80' : 'bg-amber-400 ring-1 ring-amber-500/40'
-                      }`}
-                      aria-hidden="true"
-                    />
-                    <span>Flexible (1 pt)</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    aria-pressed={activeWeight === 0}
-                    onClick={() => setActiveWeight(0)}
-                    className={`px-4 py-2 rounded-xl text-xs font-extrabold transition-all border tap-target-large flex items-center justify-center sm:justify-start gap-1.5 whitespace-nowrap ${
-                      activeWeight === 0
-                        ? 'bg-slate-700 border-slate-800 text-white shadow-xs'
-                        : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
-                    }`}
-                  >
-                    <span
-                      className={`w-2.5 h-2.5 rounded-full flex-shrink-0 border ${
-                        activeWeight === 0 ? 'bg-slate-300 border-white/60' : 'bg-slate-200 border-slate-400'
-                      }`}
-                      aria-hidden="true"
-                    />
-                    <span>Unavailable (0 pts)</span>
-                  </button>
-                </div>
-              </div>
-            )}
           </form>
         </div>
 
@@ -600,12 +540,13 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
           timeSlots={timeSlots}
           scores={scores}
           userAvailability={userAvailability}
-          activeWeight={activeWeight}
           isEditing={isEditing && !deadlineInfo?.isExpired}
-          onSlotChange={handleSlotChange}
+          onSlotsChange={handleSlotsChange}
           onApplyPreset={handleApplyPreset}
           responses={responses}
           durationMinutes={selectedDuration}
+          eventDurationMinutes={event.durationMinutes || 30}
+          timeInterval={event.timeInterval || 30}
           validContiguousSlotKeys={validContiguousSlotKeys}
           bestContiguousSlotKeys={bestContiguousSlotKeys}
         />
@@ -625,11 +566,11 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
                     : topWindow.startTimeDisplay}
                 </div>
                 <div className="text-xs text-emerald-700 mt-0.5">
-                  {topWindow.availableCount} of {responses.length} people available for the full {formatDurationLabel(selectedDuration)} block ({topWindow.preferredCount} preferred)
+                  {topWindow.availableCount} of {responses.length} people available for the full {formatDurationLabel(selectedDuration)} block
                 </div>
               </div>
               <div className="text-xs font-bold bg-emerald-600 text-white px-3 py-1.5 rounded-xl self-start sm:self-auto">
-                Total Score: {topWindow.totalScore} pts
+                {topWindow.availableCount}/{responses.length} Available
               </div>
             </div>
           </div>

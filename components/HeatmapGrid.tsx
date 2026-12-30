@@ -10,12 +10,13 @@ interface Props {
   timeSlots: string[];
   scores: TimeSlotScore[];
   userAvailability: Record<string, AvailabilityWeight>;
-  activeWeight: AvailabilityWeight;
   isEditing: boolean;
-  onSlotChange: (slotKey: string, weight: AvailabilityWeight) => void;
+  onSlotsChange: (slotKeys: string[], weight: AvailabilityWeight) => void;
   onApplyPreset: (type: 'all' | 'evenings' | 'lunch' | 'clear') => void;
   responses: UserResponse[];
   durationMinutes?: number;
+  eventDurationMinutes?: number;
+  timeInterval?: number;
   validContiguousSlotKeys?: Set<string>;
   bestContiguousSlotKeys?: Set<string>;
 }
@@ -25,12 +26,13 @@ export function HeatmapGrid({
   timeSlots,
   scores,
   userAvailability,
-  activeWeight,
   isEditing,
-  onSlotChange,
+  onSlotsChange,
   onApplyPreset,
   responses,
   durationMinutes = 30,
+  eventDurationMinutes = 30,
+  timeInterval = 30,
   validContiguousSlotKeys,
   bestContiguousSlotKeys,
 }: Props) {
@@ -38,23 +40,42 @@ export function HeatmapGrid({
   const [hoveredSlot, setHoveredSlot] = useState<TimeSlotScore | null>(null);
   const [selectedSlot, setSelectedSlot] = useState<TimeSlotScore | null>(null);
   const [isMouseDown, setIsMouseDown] = useState(false);
+  const [dragTargetWeight, setDragTargetWeight] = useState<AvailabilityWeight>(2);
+
+  // Number of 30-min blocks needed to fulfill the meeting's duration
+  const slotsPerTap = Math.max(1, Math.ceil(eventDurationMinutes / (timeInterval || 30)));
 
   // Map scores by slotKey for fast lookup
   const scoreMap = new Map<string, TimeSlotScore>();
   scores.forEach((s) => scoreMap.set(s.slotKey, s));
 
-  const handlePointerDown = (slotKey: string) => {
-    if (!isEditing) return;
-    setIsMouseDown(true);
-    // Toggle slot weight: if already equal to activeWeight, clear it (0), else set activeWeight
-    const current = userAvailability[slotKey] || 0;
-    const nextWeight = current === activeWeight ? 0 : activeWeight;
-    onSlotChange(slotKey, nextWeight);
+  const getConsecutiveSlotKeys = (dateStr: string, timeIndex: number): string[] => {
+    return timeSlots
+      .slice(timeIndex, timeIndex + slotsPerTap)
+      .map((t) => `${dateStr}T${t}`);
   };
 
-  const handlePointerEnter = (slotKey: string) => {
+  const handlePointerDown = (dateStr: string, timeIndex: number, slotKey: string) => {
+    if (!isEditing) return;
+    setIsMouseDown(true);
+    const isCurrentlyAvailable = (userAvailability[slotKey] || 0) > 0;
+    const nextWeight: AvailabilityWeight = isCurrentlyAvailable ? 0 : 2;
+    setDragTargetWeight(nextWeight);
+
+    if (nextWeight === 2) {
+      onSlotsChange(getConsecutiveSlotKeys(dateStr, timeIndex), 2);
+    } else {
+      onSlotsChange([slotKey], 0);
+    }
+  };
+
+  const handlePointerEnter = (dateStr: string, timeIndex: number, slotKey: string) => {
     if (!isEditing || !isMouseDown) return;
-    onSlotChange(slotKey, activeWeight);
+    if (dragTargetWeight === 2) {
+      onSlotsChange(getConsecutiveSlotKeys(dateStr, timeIndex), 2);
+    } else {
+      onSlotsChange([slotKey], 0);
+    }
   };
 
   const handlePointerUp = () => {
@@ -135,6 +156,23 @@ export function HeatmapGrid({
         </div>
       </div>
 
+      {isEditing && (
+        <div className="bg-emerald-50/70 border-b border-emerald-100 px-4 py-2 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-1.5 font-medium">
+            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" aria-hidden="true" />
+            {slotsPerTap > 1 ? (
+              <span>
+                Tap when you&apos;re available — each tap automatically selects <strong>{formatDurationLabel(eventDurationMinutes)}</strong> ({slotsPerTap} blocks). Tap a green block to uncheck.
+              </span>
+            ) : (
+              <span>
+                Tap when you&apos;re available — unclicked slots are marked unavailable.
+              </span>
+            )}
+          </span>
+        </div>
+      )}
+
       {!isEditing && durationMinutes > 30 && (
         <div className="bg-sky-50 border-b border-sky-100 px-4 py-2 text-xs text-sky-900 flex flex-wrap items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1.5">
@@ -170,7 +208,7 @@ export function HeatmapGrid({
 
             {/* Time Slot Rows */}
             <div className="divide-y divide-slate-100">
-              {timeSlots.map((timeStr) => (
+              {timeSlots.map((timeStr, timeIndex) => (
                 <div key={timeStr} className="flex items-center py-1">
                   {/* Row Label */}
                   <div className="w-20 flex-shrink-0 text-xs font-semibold text-slate-700 pl-2">
@@ -181,41 +219,32 @@ export function HeatmapGrid({
                   {dates.map((dateStr) => {
                     const slotKey = `${dateStr}T${timeStr}`;
                     const score = scoreMap.get(slotKey);
-                    const userWeight = userAvailability[slotKey] || 0;
+                    const isAvailable = (userAvailability[slotKey] || 0) > 0;
 
                     let bgClass = 'bg-slate-100 border-slate-200 text-slate-600';
                     let label = '';
 
                     if (isEditing) {
-                      if (userWeight === 2) {
+                      if (isAvailable) {
                         bgClass = 'bg-emerald-500 border-emerald-600 text-white font-bold shadow-xs';
-                        label = '✓ Preferred';
-                      } else if (userWeight === 1) {
-                        bgClass = 'bg-amber-100 border-2 border-dashed border-amber-500 text-amber-950 font-bold shadow-xs';
-                        label = '~ If Needed';
+                        label = '✓ Available';
                       } else {
                         bgClass = 'bg-slate-100 hover:bg-slate-200 border-slate-200 text-slate-600';
                         label = '+';
                       }
                     } else {
                       // Heatmap group mode
-                      const maxPossible = (responses.length || 1) * 2;
-                      const ratio = score ? score.totalScore / maxPossible : 0;
+                      const ratio = score && responses.length > 0 ? score.availableCount / responses.length : 0;
 
                       if (score && score.availableCount > 0) {
                         if (ratio > 0.75) {
                           bgClass = 'bg-emerald-600 border-emerald-700 text-white font-bold';
-                          label = `${score.availableCount}/${responses.length}`;
                         } else if (ratio > 0.4) {
                           bgClass = 'bg-emerald-500 border-emerald-600 text-white font-semibold';
-                          label = `${score.availableCount}/${responses.length}`;
-                        } else if (ratio > 0.2) {
-                          bgClass = 'bg-emerald-200 border-emerald-400 text-emerald-950 font-semibold';
-                          label = `${score.availableCount}/${responses.length}`;
                         } else {
-                          bgClass = 'bg-amber-100 border-2 border-dashed border-amber-400 text-amber-950 font-semibold';
-                          label = `~ ${score.availableCount}/${responses.length}`;
+                          bgClass = 'bg-emerald-200 border-emerald-400 text-emerald-950 font-semibold';
                         }
+                        label = `${score.availableCount}/${responses.length}`;
 
                         if (durationMinutes > 30 && validContiguousSlotKeys) {
                           if (bestContiguousSlotKeys?.has(slotKey)) {
@@ -236,13 +265,13 @@ export function HeatmapGrid({
                         key={slotKey}
                         onPointerDown={() => {
                           if (isEditing) {
-                            handlePointerDown(slotKey);
+                            handlePointerDown(dateStr, timeIndex, slotKey);
                           } else if (score) {
                             setSelectedSlot(score);
                           }
                         }}
                         onPointerEnter={() => {
-                          handlePointerEnter(slotKey);
+                          handlePointerEnter(dateStr, timeIndex, slotKey);
                           if (score) setHoveredSlot(score);
                         }}
                         onPointerLeave={() => setHoveredSlot(null)}
@@ -267,27 +296,28 @@ export function HeatmapGrid({
                 <span>{formatDateFriendly(dateStr)} ({dateStr})</span>
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
-                {timeSlots.map((timeStr) => {
+                {timeSlots.map((timeStr, timeIndex) => {
                   const slotKey = `${dateStr}T${timeStr}`;
                   const score = scoreMap.get(slotKey);
-                  const userWeight = userAvailability[slotKey] || 0;
+                  const isAvailable = (userAvailability[slotKey] || 0) > 0;
 
                   return (
                     <div
                       key={slotKey}
                       onClick={() => {
                         if (isEditing) {
-                          const next = userWeight === 2 ? 1 : userWeight === 1 ? 0 : 2;
-                          onSlotChange(slotKey, next);
+                          if (isAvailable) {
+                            onSlotsChange([slotKey], 0);
+                          } else {
+                            onSlotsChange(getConsecutiveSlotKeys(dateStr, timeIndex), 2);
+                          }
                         } else if (score) {
                           setSelectedSlot(score);
                         }
                       }}
                       className={`p-3 rounded-xl border flex items-center justify-between cursor-pointer transition-all tap-target-large ${
-                        userWeight === 2
+                        isAvailable
                           ? 'bg-emerald-50 border-emerald-400 text-emerald-900 font-bold ring-2 ring-emerald-500'
-                          : userWeight === 1
-                          ? 'bg-amber-50 border-amber-400 text-amber-900 font-bold ring-2 ring-amber-500'
                           : 'bg-white border-slate-200 hover:border-slate-300 text-slate-700'
                       }`}
                     >
@@ -295,28 +325,21 @@ export function HeatmapGrid({
                         <div className="text-sm font-bold">{formatTime12h(timeStr)}</div>
                         {!isEditing && score && (
                           <div className="text-xs text-slate-500">
-                            {score.availableCount} available ({score.preferredCount} preferred)
+                            {score.availableCount} of {responses.length} available
                           </div>
                         )}
                       </div>
                       {isEditing && (
                         <div className="text-xs font-bold">
-                          {userWeight === 2 && (
+                          {isAvailable ? (
                             <span className="text-emerald-600 inline-flex items-center gap-1.5">
                               <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 flex-shrink-0" aria-hidden="true" />
-                              <span>Preferred</span>
+                              <span>Available</span>
                             </span>
-                          )}
-                          {userWeight === 1 && (
-                            <span className="text-amber-600 inline-flex items-center gap-1.5">
-                              <span className="w-2.5 h-2.5 rounded-full bg-amber-400 ring-1 ring-amber-500/50 flex-shrink-0" aria-hidden="true" />
-                              <span>Flexible</span>
-                            </span>
-                          )}
-                          {userWeight === 0 && (
+                          ) : (
                             <span className="text-slate-600 inline-flex items-center gap-1.5">
                               <span className="w-2.5 h-2.5 rounded-full bg-slate-200 border border-slate-400 flex-shrink-0" aria-hidden="true" />
-                              <span>Tap to add</span>
+                              <span>Tap if free</span>
                             </span>
                           )}
                         </div>
@@ -341,18 +364,17 @@ export function HeatmapGrid({
             <span className="text-slate-300 hidden sm:inline">• Tap cell to see names</span>
           </div>
           <div>
-            <span className="text-emerald-400 font-bold">{hoveredSlot.preferredCount} Preferred</span>
-            {' • '}
-            <span className="text-amber-400 font-bold">{hoveredSlot.flexibleCount} Flexible</span>
+            <span className="text-emerald-400 font-bold">
+              {hoveredSlot.availableCount} of {responses.length} Available
+            </span>
           </div>
         </div>
       )}
 
       {/* Participant Breakdown Modal when clicking a cell */}
       {!isEditing && selectedSlot && (() => {
-        const preferred = selectedSlot.participants.filter((p) => p.weight === 2).map((p) => p.userName);
-        const flexible = selectedSlot.participants.filter((p) => p.weight === 1).map((p) => p.userName);
-        const availableSet = new Set(selectedSlot.participants.map((p) => p.userName.toLowerCase()));
+        const available = selectedSlot.participants.map((p) => p.userName);
+        const availableSet = new Set(available.map((name) => name.toLowerCase()));
         const unavailable = responses
           .filter((r) => !availableSet.has(r.userName.toLowerCase()))
           .map((r) => r.userName);
@@ -383,25 +405,25 @@ export function HeatmapGrid({
                   {formatDateFriendly(selectedSlot.dateStr)} @ {selectedSlot.displayTime}
                 </h3>
                 <p className="text-xs text-slate-500 mt-1">
-                  {selectedSlot.availableCount} of {responses.length} participants available
+                  {available.length} of {responses.length} participants available
                 </p>
               </div>
 
               <div className="space-y-3 max-h-[60vh] overflow-y-auto pr-1">
-                {/* Preferred / Available */}
+                {/* Available */}
                 <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5">
                   <div className="text-xs font-extrabold text-emerald-800 flex items-center justify-between mb-2">
                     <span className="inline-flex items-center gap-1.5">
                       <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 flex-shrink-0" aria-hidden="true" />
-                      <span>Available (Preferred)</span>
+                      <span>Available</span>
                     </span>
                     <span className="bg-emerald-200/70 text-emerald-900 px-2 py-0.5 rounded-full">
-                      {preferred.length}
+                      {available.length}
                     </span>
                   </div>
-                  {preferred.length > 0 ? (
+                  {available.length > 0 ? (
                     <div className="flex flex-wrap gap-1.5">
-                      {preferred.map((name) => (
+                      {available.map((name) => (
                         <span
                           key={name}
                           className="bg-white text-emerald-900 border border-emerald-200 text-xs font-bold px-2.5 py-1 rounded-lg"
@@ -412,33 +434,6 @@ export function HeatmapGrid({
                     </div>
                   ) : (
                     <p className="text-xs text-emerald-700/70 italic">None</p>
-                  )}
-                </div>
-
-                {/* Available if Important / Flexible */}
-                <div className="bg-amber-50 border border-amber-200 rounded-2xl p-3.5">
-                  <div className="text-xs font-extrabold text-amber-900 flex items-center justify-between mb-2">
-                    <span className="inline-flex items-center gap-1.5">
-                      <span className="w-2.5 h-2.5 rounded-full bg-amber-400 ring-1 ring-amber-500/50 flex-shrink-0" aria-hidden="true" />
-                      <span>Available if Important (Flexible)</span>
-                    </span>
-                    <span className="bg-amber-200/70 text-amber-900 px-2 py-0.5 rounded-full">
-                      {flexible.length}
-                    </span>
-                  </div>
-                  {flexible.length > 0 ? (
-                    <div className="flex flex-wrap gap-1.5">
-                      {flexible.map((name) => (
-                        <span
-                          key={name}
-                          className="bg-white text-amber-900 border border-amber-200 text-xs font-bold px-2.5 py-1 rounded-lg"
-                        >
-                          {name}
-                        </span>
-                      ))}
-                    </div>
-                  ) : (
-                    <p className="text-xs text-amber-800/70 italic">None</p>
                   )}
                 </div>
 
