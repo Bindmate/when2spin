@@ -42,7 +42,8 @@ import { ResponseStatusPill } from '@/components/ResponseStatusPill';
 import { DashboardQuickTour } from '@/components/DashboardQuickTour';
 import { DashboardSpotlightTour } from '@/components/DashboardSpotlightTour';
 
-const DASHBOARD_TOUR_STORAGE_KEY = 'when2spin_dashboard_tour_seen';
+const getDashboardTourStorageKey = (eventId: string) =>
+  `when2spin_dashboard_tour_seen_${eventId}`;
 
 export default function EventPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -75,7 +76,7 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
   useEffect(() => {
     if (loading || error || !event) return;
     try {
-      const seen = localStorage.getItem(DASHBOARD_TOUR_STORAGE_KEY);
+      const seen = localStorage.getItem(getDashboardTourStorageKey(id));
       if (seen === 'true') return;
       const timer = window.setTimeout(() => {
         setIsTourOpen(true);
@@ -84,12 +85,12 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
     } catch {
       // Ignore storage access errors
     }
-  }, [loading, error, event]);
+  }, [loading, error, event, id]);
 
   const handleCloseTour = () => {
     setIsTourOpen(false);
     try {
-      localStorage.setItem(DASHBOARD_TOUR_STORAGE_KEY, 'true');
+      localStorage.setItem(getDashboardTourStorageKey(id), 'true');
     } catch {
       // Ignore storage access errors
     }
@@ -103,7 +104,7 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
   const handleCloseSpotlightTour = () => {
     setIsSpotlightOpen(false);
     try {
-      localStorage.setItem(DASHBOARD_TOUR_STORAGE_KEY, 'true');
+      localStorage.setItem(getDashboardTourStorageKey(id), 'true');
     } catch {
       // Ignore storage access errors
     }
