@@ -27,7 +27,7 @@ const TOUR_STEPS: TourStep[] = [
     id: 'schedule-grid',
     target: 'schedule-grid',
     title: 'Spot the Best Time',
-    body: 'Starred green slots highlight the best overlapping blocks for your meeting length. Switch to List View (Easy) for a quick summary.',
+    body: 'Starred green slots highlight the best overlapping blocks for your meeting length. Tap any block to see who is free.',
   },
   {
     id: 'spin-wheel',
