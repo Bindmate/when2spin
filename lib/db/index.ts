@@ -44,6 +44,24 @@ function normalizeSupabaseUrl(raw?: string): string {
     return `https://${cleaned}.supabase.co`;
   }
 
+  // Strip accidental paths like "/rest/v1" or dashboard URLs so createClient gets the pure origin
+  if (/^https?:\/\//i.test(cleaned)) {
+    try {
+      const parsed = new URL(cleaned);
+      if (/\.supabase\.(?:co|in)$/i.test(parsed.hostname)) {
+        return parsed.origin;
+      }
+      if (/^(?:www\.)?supabase\.com$/i.test(parsed.hostname)) {
+        const dashMatch = parsed.pathname.match(/\/project\/([a-z0-9]+)/i);
+        if (dashMatch) {
+          return `https://${dashMatch[1]}.supabase.co`;
+        }
+      }
+    } catch {
+      // Fall through to validation error
+    }
+  }
+
   return cleaned.replace(/\/+$/, '');
 }
 
