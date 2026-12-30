@@ -1,5 +1,11 @@
 import { NextResponse } from 'next/server';
-import { DatabaseError, getEvent, getEventResponses, saveUserResponse } from '@/lib/db';
+import {
+  DatabaseError,
+  getEvent,
+  getEventResponses,
+  saveUserResponse,
+  updateEventExpectedParticipants,
+} from '@/lib/db';
 
 export async function GET(
   request: Request,
@@ -65,5 +71,49 @@ export async function POST(
       return NextResponse.json({ error: err.userMessage }, { status: err.statusCode });
     }
     return NextResponse.json({ error: 'Failed to save response' }, { status: 500 });
+  }
+}
+
+export async function PATCH(
+  request: Request,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  try {
+    const { id } = await params;
+    const body = await request.json();
+    const { expectedParticipants } = body;
+
+    let normalizedExpected: number | null = null;
+    if (
+      expectedParticipants !== undefined &&
+      expectedParticipants !== null &&
+      expectedParticipants !== ''
+    ) {
+      const parsed = Number(expectedParticipants);
+      if (!Number.isInteger(parsed) || parsed < 2 || parsed > 500) {
+        return NextResponse.json(
+          { error: 'Expected group size must be a whole number between 2 and 500.' },
+          { status: 400 }
+        );
+      }
+      normalizedExpected = parsed;
+    }
+
+    const updated = await updateEventExpectedParticipants(id, normalizedExpected);
+    if (!updated) {
+      return NextResponse.json({ error: 'Event not found or expired' }, { status: 404 });
+    }
+
+    return NextResponse.json({
+      success: true,
+      event: updated,
+      expectedParticipants: updated.expectedParticipants ?? null,
+    });
+  } catch (err) {
+    console.error('Error updating event:', err);
+    if (err instanceof DatabaseError) {
+      return NextResponse.json({ error: err.userMessage }, { status: err.statusCode });
+    }
+    return NextResponse.json({ error: 'Failed to update event' }, { status: 500 });
   }
 }

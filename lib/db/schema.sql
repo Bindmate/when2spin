@@ -13,6 +13,7 @@ CREATE TABLE IF NOT EXISTS events (
   location_type VARCHAR(16),
   location_detail VARCHAR(120),
   respond_by TIMESTAMPTZ,
+  expected_participants INT,
   timezone VARCHAR(64) NOT NULL DEFAULT 'UTC',
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   expires_at TIMESTAMPTZ NOT NULL -- Auto-purging index (NOW() + 14 days after last date)
@@ -23,6 +24,7 @@ ALTER TABLE events ADD COLUMN IF NOT EXISTS duration_minutes INT NOT NULL DEFAUL
 ALTER TABLE events ADD COLUMN IF NOT EXISTS location_type VARCHAR(16);
 ALTER TABLE events ADD COLUMN IF NOT EXISTS location_detail VARCHAR(120);
 ALTER TABLE events ADD COLUMN IF NOT EXISTS respond_by TIMESTAMPTZ;
+ALTER TABLE events ADD COLUMN IF NOT EXISTS expected_participants INT;
 
 -- Index for TTL automatic cleanup
 CREATE INDEX IF NOT EXISTS idx_events_expires_at ON events (expires_at);
@@ -50,6 +52,9 @@ CREATE POLICY "Public events read" ON events FOR SELECT USING (true);
 
 DROP POLICY IF EXISTS "Public events insert" ON events;
 CREATE POLICY "Public events insert" ON events FOR INSERT WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Public events update" ON events;
+CREATE POLICY "Public events update" ON events FOR UPDATE USING (true) WITH CHECK (true);
 
 DROP POLICY IF EXISTS "Public expired events cleanup" ON events;
 CREATE POLICY "Public expired events cleanup" ON events FOR DELETE USING (expires_at < NOW());

@@ -22,6 +22,7 @@ import {
   Check,
   PenLine,
   Disc3,
+  Users,
 } from 'lucide-react';
 import { formatTime12h, getLocalTimezone } from '@/lib/utils';
 import { LocationType } from '@/lib/types';
@@ -56,6 +57,8 @@ export default function HomePage() {
   const [locationDetail, setLocationDetail] = useState('');
   const [deadlinePreset, setDeadlinePreset] = useState<'none' | '24h' | '48h' | 'custom'>('none');
   const [customDeadline, setCustomDeadline] = useState('');
+  const [expectedPreset, setExpectedPreset] = useState<'open' | '5' | '10' | 'custom'>('open');
+  const [customExpected, setCustomExpected] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [inlineError, setInlineError] = useState<string | null>(null);
 
@@ -165,6 +168,18 @@ export default function HomePage() {
       return;
     }
 
+    let expectedParticipants: number | null = null;
+    if (expectedPreset === '5') expectedParticipants = 5;
+    else if (expectedPreset === '10') expectedParticipants = 10;
+    else if (expectedPreset === 'custom') {
+      const parsed = Number(customExpected);
+      if (!Number.isInteger(parsed) || parsed < 2 || parsed > 500) {
+        setInlineError('Expected people must be a whole number between 2 and 500.');
+        return;
+      }
+      expectedParticipants = parsed;
+    }
+
     setInlineError(null);
     setIsSubmitting(true);
     try {
@@ -186,6 +201,7 @@ export default function HomePage() {
           locationType,
           locationDetail: locationDetail.trim() || undefined,
           respondBy,
+          expectedParticipants,
           timezone,
         }),
       });
@@ -757,6 +773,63 @@ export default function HomePage() {
                       value={customDeadline}
                       onChange={(e) => setCustomDeadline(e.target.value)}
                       className="mt-2.5 w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 focus:border-sky-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 text-sm font-medium tap-target-large"
+                    />
+                  )}
+                </div>
+
+                {/* Expected People (Optional Headcount) */}
+                <div>
+                  <div
+                    id="expected-people-label"
+                    className="flex items-center gap-1.5 text-sm font-bold text-slate-800"
+                  >
+                    <Users className="w-4 h-4 text-slate-500 flex-shrink-0" aria-hidden="true" />
+                    <span>Expected People</span>
+                  </div>
+                  <p className="text-xs text-slate-600 mb-2 mt-0.5">
+                    Optional · helps track who has responded
+                  </p>
+                  <div role="group" aria-labelledby="expected-people-label" className="grid grid-cols-4 gap-2">
+                    {[
+                      { id: 'open', label: 'Open' },
+                      { id: '5', label: '5' },
+                      { id: '10', label: '10' },
+                      { id: 'custom', label: 'Custom' },
+                    ].map((opt) => {
+                      const isActive = expectedPreset === opt.id;
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          aria-pressed={isActive}
+                          onClick={() => {
+                            setExpectedPreset(opt.id as 'open' | '5' | '10' | 'custom');
+                            if (inlineError) setInlineError(null);
+                          }}
+                          className={`py-2.5 px-2 text-center text-[13px] sm:text-sm inline-flex items-center justify-center gap-1 ${optionBase} ${
+                            isActive ? optionActive : optionInactive
+                          }`}
+                        >
+                          {isActive && <Check className="w-3.5 h-3.5 text-sky-800 flex-shrink-0" aria-hidden="true" />}
+                          <span>{opt.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {expectedPreset === 'custom' && (
+                    <input
+                      id="custom-expected-people"
+                      aria-label="Custom expected number of people"
+                      type="number"
+                      min={2}
+                      max={500}
+                      value={customExpected}
+                      onChange={(e) => {
+                        setCustomExpected(e.target.value);
+                        if (inlineError) setInlineError(null);
+                      }}
+                      placeholder="e.g. 12"
+                      className="mt-2.5 w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 focus:border-sky-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 text-sm font-medium text-slate-900 placeholder:text-slate-400 tap-target-large"
                     />
                   )}
                 </div>

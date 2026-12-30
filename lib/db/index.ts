@@ -280,6 +280,8 @@ function mapRowToEvent(row: any): EventData {
     ...(row.location_type ? { locationType: row.location_type } : {}),
     ...(row.location_detail ? { locationDetail: row.location_detail } : {}),
     ...(row.respond_by ? { respondBy: row.respond_by } : {}),
+    expectedParticipants:
+      typeof row.expected_participants === 'number' ? row.expected_participants : null,
     timezone: row.timezone,
     createdAt: row.created_at,
     expiresAt: row.expires_at,
@@ -342,6 +344,9 @@ export async function createEvent(event: EventData): Promise<EventData> {
       location_type: event.locationType || null,
       location_detail: event.locationDetail || null,
       respond_by: event.respondBy || null,
+      ...(typeof event.expectedParticipants === 'number'
+        ? { expected_participants: event.expectedParticipants }
+        : {}),
       timezone: event.timezone,
       created_at: event.createdAt,
       expires_at: event.expiresAt,
@@ -351,9 +356,41 @@ export async function createEvent(event: EventData): Promise<EventData> {
   }
 
   const dbData = ensureDbFile();
-  dbData.events.push(event);
+  dbData.events.push({
+    ...event,
+    expectedParticipants:
+      typeof event.expectedParticipants === 'number' ? event.expectedParticipants : null,
+  });
   saveDb(dbData);
   return event;
+}
+
+export async function updateEventExpectedParticipants(
+  id: string,
+  expectedParticipants: number | null
+): Promise<EventData | null> {
+  const sb = getSupabase();
+
+  if (sb) {
+    const { data, error } = await sb
+      .from('events')
+      .update({ expected_participants: expectedParticipants })
+      .eq('id', id)
+      .select('*')
+      .maybeSingle();
+    if (error) throwForSupabaseError('update group size', error);
+    return data ? mapRowToEvent(data) : null;
+  }
+
+  const dbData = ensureDbFile();
+  const idx = dbData.events.findIndex((e) => e.id === id);
+  if (idx < 0) return null;
+  dbData.events[idx] = {
+    ...dbData.events[idx],
+    expectedParticipants,
+  };
+  saveDb(dbData);
+  return dbData.events[idx];
 }
 
 export async function getEvent(id: string): Promise<EventData | null> {

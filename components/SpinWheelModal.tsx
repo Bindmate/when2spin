@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import confetti from 'canvas-confetti';
 import { X, Sparkles, RotateCw, Trophy } from 'lucide-react';
 import { TieOption } from '@/lib/types';
+import { formatTurnoutSentence } from '@/lib/utils';
 import { sounds } from '@/lib/audio';
 
 interface Props {
@@ -11,6 +12,8 @@ interface Props {
   onClose: () => void;
   options: TieOption[];
   eventTitle: string;
+  totalResponded?: number;
+  expectedParticipants?: number | null;
 }
 
 const PALETTE = [
@@ -24,7 +27,14 @@ const PALETTE = [
   '#6366f1', // Indigo
 ];
 
-export function SpinWheelModal({ isOpen, onClose, options, eventTitle }: Props) {
+export function SpinWheelModal({
+  isOpen,
+  onClose,
+  options,
+  eventTitle,
+  totalResponded = 0,
+  expectedParticipants = null,
+}: Props) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [isSpinning, setIsSpinning] = useState(false);
   const [winner, setWinner] = useState<TieOption | null>(null);
@@ -233,8 +243,12 @@ export function SpinWheelModal({ isOpen, onClose, options, eventTitle }: Props) 
             <div className="text-lg sm:text-xl font-black text-emerald-900 mt-1 break-words">
               {winner.label}
             </div>
-            <p className="text-xs text-emerald-600 mt-0.5">
-              Score: {winner.score} pts ({winner.availableCount} participants available)
+            <p className="text-xs text-emerald-700 mt-0.5 font-medium">
+              {formatTurnoutSentence(
+                winner.availableCount,
+                Math.max(totalResponded, winner.availableCount),
+                expectedParticipants
+              )}
             </p>
 
             <div className="flex flex-col sm:flex-row gap-2 mt-4">

@@ -14,6 +14,7 @@ export interface EventData {
   locationType?: LocationType;
   locationDetail?: string;
   respondBy?: string; // ISO deadline timestamp
+  expectedParticipants?: number | null; // Optional target headcount (2-500, or null = Open)
   timezone: string;
   createdAt: string;
   expiresAt: string; // Auto-TTL expiration timestamp

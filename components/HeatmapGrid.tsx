@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { AvailabilityWeight, TimeSlotScore, UserResponse } from '@/lib/types';
-import { formatDateFriendly, formatTime12h, formatDurationLabel } from '@/lib/utils';
+import { formatDateFriendly, formatTime12h, formatDurationLabel, formatTurnoutLabel, formatTurnoutSentence } from '@/lib/utils';
 import { Users, CheckCircle2, AlertCircle, HelpCircle, Layers, ListFilter, X, Zap, Moon, Utensils, Timer, Calendar } from 'lucide-react';
 
 interface Props {
@@ -14,6 +14,7 @@ interface Props {
   onSlotsChange: (slotKeys: string[], weight: AvailabilityWeight) => void;
   onApplyPreset: (type: 'all' | 'evenings' | 'lunch' | 'clear') => void;
   responses: UserResponse[];
+  expectedParticipants?: number | null;
   durationMinutes?: number;
   eventDurationMinutes?: number;
   timeInterval?: number;
@@ -30,6 +31,7 @@ export function HeatmapGrid({
   onSlotsChange,
   onApplyPreset,
   responses,
+  expectedParticipants = null,
   durationMinutes = 30,
   eventDurationMinutes = 30,
   timeInterval = 30,
@@ -238,7 +240,11 @@ export function HeatmapGrid({
                       }
                     } else {
                       // Heatmap group mode
-                      const ratio = score && responses.length > 0 ? score.availableCount / responses.length : 0;
+                      const denominator =
+                        typeof expectedParticipants === 'number' && expectedParticipants > 0
+                          ? Math.max(expectedParticipants, responses.length)
+                          : responses.length;
+                      const ratio = score && denominator > 0 ? score.availableCount / denominator : 0;
 
                       if (score && score.availableCount > 0) {
                         if (ratio > 0.75) {
@@ -248,12 +254,17 @@ export function HeatmapGrid({
                         } else {
                           bgClass = 'bg-emerald-200 border-emerald-400 text-emerald-950 font-semibold';
                         }
-                        label = `${score.availableCount}/${responses.length}`;
+                        const turnoutText = formatTurnoutLabel(
+                          score.availableCount,
+                          responses.length,
+                          expectedParticipants
+                        );
+                        label = turnoutText;
 
                         if (durationMinutes > 30 && validContiguousSlotKeys) {
                           if (bestContiguousSlotKeys?.has(slotKey)) {
                             bgClass += ' ring-2 ring-sky-600 ring-offset-1';
-                            label = `★ ${score.availableCount}/${responses.length}`;
+                            label = `★ ${turnoutText}`;
                           } else if (!validContiguousSlotKeys.has(slotKey)) {
                             bgClass = 'bg-slate-100 border-dashed border-slate-300 text-slate-600 font-medium';
                           }
@@ -264,9 +275,19 @@ export function HeatmapGrid({
                       }
                     }
 
+                    const tooltipText =
+                      !isEditing && score && score.availableCount > 0
+                        ? `${formatTurnoutSentence(
+                            score.availableCount,
+                            responses.length,
+                            expectedParticipants
+                          )} · ${score.participants.map((p) => p.userName).join(', ')}`
+                        : undefined;
+
                     return (
                       <div
                         key={slotKey}
+                        title={tooltipText}
                         onPointerDown={() => {
                           if (isEditing) {
                             handlePointerDown(dateStr, timeIndex, slotKey);
@@ -328,8 +349,12 @@ export function HeatmapGrid({
                       <div>
                         <div className="text-sm font-bold">{formatTime12h(timeStr)}</div>
                         {!isEditing && score && (
-                          <div className="text-xs text-slate-500">
-                            {score.availableCount} of {responses.length} available
+                          <div className="text-xs text-slate-600">
+                            {formatTurnoutSentence(
+                              score.availableCount,
+                              responses.length,
+                              expectedParticipants
+                            )}
                           </div>
                         )}
                       </div>
@@ -369,7 +394,14 @@ export function HeatmapGrid({
           </div>
           <div>
             <span className="text-emerald-400 font-bold">
-              {hoveredSlot.availableCount} of {responses.length} Available
+              {formatTurnoutSentence(
+                hoveredSlot.availableCount,
+                responses.length,
+                expectedParticipants
+              )}
+              {hoveredSlot.participants.length > 0
+                ? ` · ${hoveredSlot.participants.map((p) => p.userName).join(', ')}`
+                : ''}
             </span>
           </div>
         </div>
@@ -408,8 +440,12 @@ export function HeatmapGrid({
                 <h3 className="text-xl font-black text-slate-900 mt-0.5">
                   {formatDateFriendly(selectedSlot.dateStr)} @ {selectedSlot.displayTime}
                 </h3>
-                <p className="text-xs text-slate-500 mt-1">
-                  {available.length} of {responses.length} participants available
+                <p className="text-xs text-slate-600 mt-1">
+                  {formatTurnoutSentence(
+                    available.length,
+                    responses.length,
+                    expectedParticipants
+                  )}
                 </p>
               </div>
 

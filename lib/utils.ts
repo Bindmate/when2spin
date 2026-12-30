@@ -202,6 +202,38 @@ export function getTieBreakerOptions(scores: TimeSlotScore[]): TieOption[] {
   }));
 }
 
+export function formatTurnoutLabel(
+  availableCount: number,
+  totalResponded: number,
+  expectedParticipants?: number | null
+): string {
+  if (typeof expectedParticipants === 'number' && expectedParticipants > 0) {
+    const denominator = Math.max(expectedParticipants, totalResponded);
+    return `${availableCount}/${denominator}`;
+  }
+  if (totalResponded <= 1) {
+    return `${availableCount} available`;
+  }
+  return `${availableCount}/${totalResponded}`;
+}
+
+export function formatTurnoutSentence(
+  availableCount: number,
+  totalResponded: number,
+  expectedParticipants?: number | null
+): string {
+  if (typeof expectedParticipants === 'number' && expectedParticipants > 0) {
+    if (totalResponded > expectedParticipants) {
+      return `${availableCount} of ${totalResponded} responded available (${expectedParticipants} expected)`;
+    }
+    return `${availableCount} of ${expectedParticipants} expected available`;
+  }
+  if (totalResponded <= 1) {
+    return `${availableCount} available`;
+  }
+  return `${availableCount} of ${totalResponded} responded available`;
+}
+
 export function formatDurationLabel(minutes = 30): string {
   if (minutes < 60) return `${minutes} min`;
   const hrs = minutes / 60;

@@ -33,10 +33,15 @@ import {
   formatTime12h,
   formatDurationLabel,
   formatDeadlineCountdown,
+  formatTurnoutSentence,
 } from '@/lib/utils';
 import { TimezoneSelector } from '@/components/TimezoneSelector';
 import { HeatmapGrid } from '@/components/HeatmapGrid';
 import { SpinWheelModal } from '@/components/SpinWheelModal';
+import { ResponseStatusPill } from '@/components/ResponseStatusPill';
+import { DashboardQuickTour } from '@/components/DashboardQuickTour';
+
+const DASHBOARD_TOUR_STORAGE_KEY = 'when2spin_dashboard_tour_seen';
 
 export default function EventPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -60,6 +65,50 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
   // Spin Wheel state
   const [isWheelOpen, setIsWheelOpen] = useState(false);
   const [tieOptions, setTieOptions] = useState<TieOption[]>([]);
+
+  // Dashboard Quick Tour state (strictly /event/[id])
+  const [isTourOpen, setIsTourOpen] = useState(false);
+
+  // Auto-open Quick Tour once on first visit after initial render settles
+  useEffect(() => {
+    if (loading || error || !event) return;
+    try {
+      const seen = localStorage.getItem(DASHBOARD_TOUR_STORAGE_KEY);
+      if (seen === 'true') return;
+      const timer = window.setTimeout(() => {
+        setIsTourOpen(true);
+      }, 400);
+      return () => window.clearTimeout(timer);
+    } catch {
+      // Ignore storage access errors
+    }
+  }, [loading, error, event]);
+
+  const handleCloseTour = () => {
+    setIsTourOpen(false);
+    try {
+      localStorage.setItem(DASHBOARD_TOUR_STORAGE_KEY, 'true');
+    } catch {
+      // Ignore storage access errors
+    }
+  };
+
+  const handleUpdateExpectedParticipants = async (value: number | null) => {
+    const res = await fetch(`/api/events/${id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ expectedParticipants: value }),
+    });
+    const data = await res.json();
+    if (!res.ok || !data.success) {
+      throw new Error(data.error || 'Failed to update group size');
+    }
+    setEvent((prev) =>
+      prev
+        ? { ...prev, expectedParticipants: data.expectedParticipants ?? null }
+        : prev
+    );
+  };
 
   // Load event data and stored name from localStorage
   useEffect(() => {
@@ -308,11 +357,23 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
           </button>
 
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+            <button
+              type="button"
+              onClick={() => setIsTourOpen(true)}
+              aria-label="Start Quick Tour"
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 hover:text-sky-700 bg-slate-100 hover:bg-sky-50 border border-slate-200 hover:border-sky-300 px-2.5 sm:px-3 py-2 rounded-xl transition-all tap-target-large cursor-pointer whitespace-nowrap flex-shrink-0"
+            >
+              <HelpCircle className="w-4 h-4 text-slate-500 flex-shrink-0" aria-hidden="true" />
+              <span className="hidden sm:inline">Quick Tour</span>
+              <span className="sm:hidden">Tour</span>
+            </button>
             <TimezoneSelector
               selectedTimezone={displayTimezone}
               onChange={(tz) => setDisplayTimezone(tz)}
             />
             <button
+              type="button"
+              data-tour="share-link"
               onClick={handleCopyLink}
               className="bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow-sm transition-all tap-target-large cursor-pointer whitespace-nowrap flex-shrink-0"
             >
@@ -400,16 +461,25 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
                 <Clock className="w-3.5 h-3.5 text-slate-500" aria-hidden="true" />
                 {formatTime12h(event.timeStart)} - {formatTime12h(event.timeEnd)}
               </span>
-              <span className="inline-flex items-center gap-1.5">
-                <Users className="w-3.5 h-3.5 text-slate-500" aria-hidden="true" />
-                {responses.length} Participant{responses.length === 1 ? '' : 's'}
-              </span>
             </div>
+
+            {/* Interactive Response Status Pill */}
+            <ResponseStatusPill
+              responses={responses}
+              expectedParticipants={event.expectedParticipants ?? null}
+              currentUserName={userName}
+              onUpdateExpectedParticipants={handleUpdateExpectedParticipants}
+              onCopyLink={handleCopyLink}
+              copied={copied}
+            />
           </div>
 
           {/* Tie-Breaker Wheel CTA */}
           {ties.length > 0 && (
-            <div className="bg-gradient-to-r from-sky-50 to-blue-50 border-2 border-sky-200 rounded-2xl p-4 flex flex-col items-center justify-center text-center">
+            <div
+              data-tour="spin-wheel"
+              className="bg-gradient-to-r from-sky-50 to-blue-50 border-2 border-sky-200 rounded-2xl p-4 flex flex-col items-center justify-center text-center"
+            >
               <div className="text-xs font-extrabold text-sky-800 uppercase tracking-wider mb-1">
                 Found {ties.length} Top Slot{ties.length === 1 ? '' : 's'}!
               </div>
@@ -427,7 +497,10 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
         </div>
 
         {/* Guest Input Form & Painter Tools */}
-        <div className="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 space-y-4">
+        <div
+          data-tour="availability-card"
+          className="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 space-y-4"
+        >
           <form onSubmit={handleSaveResponse} className="space-y-4">
             <div className={`flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${isEditing && !deadlineInfo?.isExpired && event.locationType === 'vote' ? 'border-b border-slate-100 pb-4' : ''}`}>
               <div className="flex-1 max-w-sm">
@@ -518,6 +591,8 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
           </form>
         </div>
 
+        {/* Schedule Highlight & Heatmap Grid Area */}
+        <div data-tour="schedule-grid" className="space-y-6">
         {/* Duration Filter Bar for Group Results */}
         <div className="bg-white rounded-2xl px-4 py-3 shadow-xs border border-slate-200 flex flex-wrap items-center justify-between gap-3">
           <div id="duration-filter-label" className="flex items-center gap-2 text-xs font-extrabold text-slate-700">
@@ -570,12 +645,14 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
           onSlotsChange={handleSlotsChange}
           onApplyPreset={handleApplyPreset}
           responses={responses}
+          expectedParticipants={event.expectedParticipants ?? null}
           durationMinutes={selectedDuration}
           eventDurationMinutes={event.durationMinutes || 30}
           timeInterval={event.timeInterval || 30}
           validContiguousSlotKeys={validContiguousSlotKeys}
           bestContiguousSlotKeys={bestContiguousSlotKeys}
         />
+        </div>
 
         {/* Summary Card for Top Optimal Contiguous Window */}
         {topWindow && topWindow.availableCount > 0 && (
@@ -591,12 +668,17 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
                     ? `${topWindow.startTimeDisplay} – ${topWindow.endTimeDisplay}`
                     : topWindow.startTimeDisplay}
                 </div>
-                <div className="text-xs text-emerald-700 mt-0.5">
-                  {topWindow.availableCount} of {responses.length} people available for the full {formatDurationLabel(selectedDuration)} block
+                <div className="text-xs text-emerald-800 mt-0.5 font-medium">
+                  {formatTurnoutSentence(
+                    topWindow.availableCount,
+                    responses.length,
+                    event.expectedParticipants ?? null
+                  )}{' '}
+                  for the full {formatDurationLabel(selectedDuration)} block
                 </div>
               </div>
               <div className="text-xs font-bold bg-emerald-600 text-white px-3 py-1.5 rounded-xl self-start sm:self-auto">
-                {topWindow.availableCount}/{responses.length} Available
+                {topWindow.availableCount}/{typeof event.expectedParticipants === 'number' && event.expectedParticipants > 0 ? Math.max(event.expectedParticipants, responses.length) : responses.length} Available
               </div>
             </div>
           </div>
@@ -609,7 +691,12 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
         onClose={() => setIsWheelOpen(false)}
         options={tieOptions}
         eventTitle={event.title}
+        totalResponded={responses.length}
+        expectedParticipants={event.expectedParticipants ?? null}
       />
+
+      {/* First-Visit-Only Dashboard Quick Tour */}
+      <DashboardQuickTour isOpen={isTourOpen} onClose={handleCloseTour} />
     </div>
   );
 }

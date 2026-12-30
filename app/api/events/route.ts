@@ -17,6 +17,7 @@ export async function POST(request: Request) {
       locationType,
       locationDetail,
       respondBy,
+      expectedParticipants,
       timezone,
     } = body;
 
@@ -25,6 +26,18 @@ export async function POST(request: Request) {
         { error: 'Missing required event parameters' },
         { status: 400 }
       );
+    }
+
+    let normalizedExpected: number | null = null;
+    if (expectedParticipants !== undefined && expectedParticipants !== null && expectedParticipants !== '') {
+      const parsed = Number(expectedParticipants);
+      if (!Number.isInteger(parsed) || parsed < 2 || parsed > 500) {
+        return NextResponse.json(
+          { error: 'Expected group size must be a whole number between 2 and 500.' },
+          { status: 400 }
+        );
+      }
+      normalizedExpected = parsed;
     }
 
     const id = generateShortId();
@@ -49,6 +62,7 @@ export async function POST(request: Request) {
       ...(locationType ? { locationType } : {}),
       ...(locationDetail && locationDetail.trim() ? { locationDetail: locationDetail.trim().slice(0, 120) } : {}),
       ...(respondBy ? { respondBy } : {}),
+      expectedParticipants: normalizedExpected,
       timezone: timezone || getLocalTimezone(),
       createdAt,
       expiresAt,
