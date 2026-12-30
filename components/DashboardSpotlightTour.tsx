@@ -12,34 +12,22 @@ interface TourStep {
 
 const TOUR_STEPS: TourStep[] = [
   {
+    id: 'name',
+    target: 'name-input',
+    title: 'Put your name',
+    body: 'Type your name here so everyone knows whose schedule this is. No sign-up or password needed.',
+  },
+  {
     id: 'availability',
-    target: 'availability-card',
-    title: 'Add Your Availability',
-    body: 'Type your name (no account needed) and click Edit My Availability to mark when you’re free.',
-  },
-  {
-    id: 'response-pill',
-    target: 'response-pill',
-    title: 'Track Who Responded',
-    body: 'See turnout at a glance. Click this badge anytime to view who has answered or set your expected group size.',
-  },
-  {
-    id: 'schedule-grid',
     target: 'schedule-grid',
-    title: 'Spot the Best Time',
-    body: 'Starred green slots highlight the best overlapping blocks for your meeting length. Tap any block to see who is free.',
+    title: 'Select your availability',
+    body: 'Click the time blocks when you are free. Unclicked blocks stay unavailable.',
   },
   {
-    id: 'spin-wheel',
-    target: 'spin-wheel',
-    title: 'Spin to Break Ties',
-    body: 'Have multiple top time slots? Spin the wheel to decide fairly in one click.',
-  },
-  {
-    id: 'share-link',
-    target: 'share-link',
-    title: 'Share with Your Group',
-    body: 'Copy and send this link to your group—their responses appear here automatically.',
+    id: 'save',
+    target: 'save-availability',
+    title: 'Save your availability',
+    body: 'Click this button when you are done so your times are added to the group schedule.',
   },
 ];
 

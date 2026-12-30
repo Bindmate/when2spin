@@ -519,7 +519,7 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
         >
           <form onSubmit={handleSaveResponse} className="space-y-4">
             <div className={`flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${isEditing && !deadlineInfo?.isExpired && event.locationType === 'vote' ? 'border-b border-slate-100 pb-4' : ''}`}>
-              <div className="flex-1 max-w-sm">
+              <div data-tour="name-input" className="flex-1 max-w-sm">
                 <label htmlFor="participant-name" className="block text-xs font-bold text-slate-700 uppercase mb-1">
                   Your Name (No password required)
                 </label>
@@ -534,7 +534,7 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
                 />
               </div>
 
-              <div className="flex items-center gap-2">
+              <div data-tour="save-availability" className="flex items-center gap-2">
                 {deadlineInfo?.isExpired ? (
                   <div className="bg-rose-50 border border-rose-200 text-rose-800 font-bold px-4 py-2.5 rounded-xl text-xs flex items-center gap-1.5">
                     <Lock className="w-4 h-4" aria-hidden="true" /> Cutoff Passed (View Only)
