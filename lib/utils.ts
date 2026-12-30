@@ -33,7 +33,8 @@ export function generateTimeSlots(timeStart: string, timeEnd: string, intervalMi
 // Format 24h time string (e.g. "14:30") to 12h format ("2:30 PM")
 export function formatTime12h(timeStr: string): string {
   if (!timeStr) return '';
-  const [h, m] = timeStr.split(':').map(Number);
+  const [rawH, m] = timeStr.split(':').map(Number);
+  const h = rawH % 24;
   const period = h >= 12 ? 'PM' : 'AM';
   const displayH = h % 12 === 0 ? 12 : h % 12;
   return `${displayH}:${String(m).padStart(2, '0')} ${period}`;
@@ -204,7 +205,11 @@ export function getTieBreakerOptions(scores: TimeSlotScore[]): TieOption[] {
 export function formatDurationLabel(minutes = 30): string {
   if (minutes < 60) return `${minutes} min`;
   const hrs = minutes / 60;
-  return hrs === 1 ? '1 hr' : `${hrs} hrs`;
+  if (minutes % 60 === 0) return hrs === 1 ? '1 hr' : `${hrs} hrs`;
+  if (minutes % 30 === 0) return `${hrs} hrs`;
+  const wholeHrs = Math.floor(minutes / 60);
+  const remMins = minutes % 60;
+  return `${wholeHrs}h ${remMins}m`;
 }
 
 // Compute contiguous windows of `durationMinutes` across each date

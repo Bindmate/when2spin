@@ -558,27 +558,39 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
             <Timer className="w-4 h-4 text-sky-600" aria-hidden="true" />
             <span>Highlight Contiguous Blocks For:</span>
           </div>
-          <div role="group" aria-labelledby="duration-filter-label" className="flex items-center bg-slate-200 p-1 rounded-xl text-xs font-bold">
-            {[
-              { mins: 30, label: '30m' },
-              { mins: 60, label: '1h' },
-              { mins: 90, label: '1.5h' },
-              { mins: 120, label: '2h' },
-            ].map((opt) => (
-              <button
-                key={opt.mins}
-                type="button"
-                aria-pressed={selectedDuration === opt.mins}
-                onClick={() => setSelectedDuration(opt.mins)}
-                className={`px-3 py-1.5 rounded-lg transition-all ${
-                  selectedDuration === opt.mins
-                    ? 'bg-white text-sky-700 shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                {opt.label}
-              </button>
-            ))}
+          <div role="group" aria-labelledby="duration-filter-label" className="flex flex-wrap items-center bg-slate-200 p-1 rounded-xl text-xs font-bold">
+            {Array.from(
+              new Set([30, 60, 90, 120, ...(event.durationMinutes ? [event.durationMinutes] : [])])
+            )
+              .sort((a, b) => a - b)
+              .map((mins) => ({
+                mins,
+                label:
+                  mins === 30
+                    ? '30m'
+                    : mins === 60
+                    ? '1h'
+                    : mins === 90
+                    ? '1.5h'
+                    : mins === 120
+                    ? '2h'
+                    : formatDurationLabel(mins),
+              }))
+              .map((opt) => (
+                <button
+                  key={opt.mins}
+                  type="button"
+                  aria-pressed={selectedDuration === opt.mins}
+                  onClick={() => setSelectedDuration(opt.mins)}
+                  className={`px-3 py-1.5 rounded-lg transition-all ${
+                    selectedDuration === opt.mins
+                      ? 'bg-white text-sky-700 shadow-sm'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
           </div>
         </div>
 
