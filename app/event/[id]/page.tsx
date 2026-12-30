@@ -364,15 +364,7 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
     <div className="min-h-screen flex flex-col bg-slate-50 pb-12">
       {/* Top Header */}
       <header className="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-xs">
-        <div className="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2 sm:gap-4">
-          <button
-            type="button"
-            onClick={() => router.push('/')}
-            className="flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-slate-900 transition-colors rounded-lg px-2 py-1 whitespace-nowrap flex-shrink-0"
-          >
-            <ArrowLeft className="w-4 h-4 flex-shrink-0" aria-hidden="true" /> Home
-          </button>
-
+        <div className="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-end gap-2 sm:gap-4">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <button
               type="button"
