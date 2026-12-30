@@ -28,7 +28,7 @@ const COMMON_TIMEZONES = [
 
 export function TimezoneSelector({ selectedTimezone, onChange }: Props) {
   return (
-    <div className="inline-flex items-center gap-2 bg-white/80 backdrop-blur border border-slate-200 shadow-sm rounded-xl px-3 py-1.5 text-xs text-slate-700">
+    <div className="inline-flex items-center gap-1.5 sm:gap-2 bg-white/80 backdrop-blur border border-slate-200 shadow-sm rounded-xl px-2.5 sm:px-3 py-1.5 text-xs text-slate-700 min-w-0 max-w-full">
       <Globe className="w-4 h-4 text-sky-600 flex-shrink-0" aria-hidden="true" />
       <label htmlFor="timezone-select" className="font-medium text-slate-500 hidden sm:inline">
         Timezone:
@@ -38,7 +38,7 @@ export function TimezoneSelector({ selectedTimezone, onChange }: Props) {
         aria-label="Select timezone"
         value={selectedTimezone}
         onChange={(e) => onChange(e.target.value)}
-        className="bg-transparent text-slate-900 font-semibold cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 focus-visible:ring-offset-1 rounded pr-1"
+        className="bg-transparent text-slate-900 font-semibold cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 focus-visible:ring-offset-1 rounded pr-1 min-w-0 max-w-[130px] sm:max-w-none truncate"
       >
         {!COMMON_TIMEZONES.includes(selectedTimezone) && (
           <option value={selectedTimezone}>{selectedTimezone}</option>

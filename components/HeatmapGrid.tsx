@@ -68,67 +68,69 @@ export function HeatmapGrid({
       onMouseLeave={handlePointerUp}
     >
       {/* Controls Bar */}
-      <div className="bg-slate-50 border-b border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="bg-slate-50 border-b border-slate-200 p-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
         {/* Preset Buttons */}
         {isEditing && (
-          <div className="flex flex-wrap items-center gap-1.5 text-xs font-semibold">
-            <span className="text-slate-500 mr-1">Quick Presets:</span>
-            <button
-              type="button"
-              onClick={() => onApplyPreset('all')}
-              className="bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 px-2.5 py-1.5 rounded-lg shadow-2xs tap-target-large flex items-center gap-1.5"
-            >
-              <Zap className="w-3.5 h-3.5 text-slate-500 flex-shrink-0" aria-hidden="true" />
-              <span>All Day</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => onApplyPreset('evenings')}
-              className="bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 px-2.5 py-1.5 rounded-lg shadow-2xs tap-target-large flex items-center gap-1.5"
-            >
-              <Moon className="w-3.5 h-3.5 text-slate-500 flex-shrink-0" aria-hidden="true" />
-              <span>Evenings (5PM+)</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => onApplyPreset('lunch')}
-              className="bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 px-2.5 py-1.5 rounded-lg shadow-2xs tap-target-large flex items-center gap-1.5"
-            >
-              <Utensils className="w-3.5 h-3.5 text-slate-500 flex-shrink-0" aria-hidden="true" />
-              <span>Lunch (12-2PM)</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => onApplyPreset('clear')}
-              className="bg-slate-200 hover:bg-slate-300 text-slate-700 px-2.5 py-1.5 rounded-lg tap-target-large flex items-center gap-1"
-            >
-              <X className="w-3.5 h-3.5 text-slate-600 flex-shrink-0" aria-hidden="true" />
-              <span>Clear</span>
-            </button>
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2 text-xs font-semibold w-full lg:w-auto">
+            <span className="text-slate-500 whitespace-nowrap">Quick Presets:</span>
+            <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 w-full sm:w-auto">
+              <button
+                type="button"
+                onClick={() => onApplyPreset('all')}
+                className="bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 px-2.5 py-1.5 rounded-lg shadow-2xs tap-target-large flex items-center justify-center sm:justify-start gap-1.5 whitespace-nowrap"
+              >
+                <Zap className="w-3.5 h-3.5 text-slate-500 flex-shrink-0" aria-hidden="true" />
+                <span>All Day</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onApplyPreset('evenings')}
+                className="bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 px-2.5 py-1.5 rounded-lg shadow-2xs tap-target-large flex items-center justify-center sm:justify-start gap-1.5 whitespace-nowrap"
+              >
+                <Moon className="w-3.5 h-3.5 text-slate-500 flex-shrink-0" aria-hidden="true" />
+                <span>Evenings (5PM+)</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onApplyPreset('lunch')}
+                className="bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 px-2.5 py-1.5 rounded-lg shadow-2xs tap-target-large flex items-center justify-center sm:justify-start gap-1.5 whitespace-nowrap"
+              >
+                <Utensils className="w-3.5 h-3.5 text-slate-500 flex-shrink-0" aria-hidden="true" />
+                <span>Lunch (12-2PM)</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onApplyPreset('clear')}
+                className="bg-slate-200 hover:bg-slate-300 text-slate-700 px-2.5 py-1.5 rounded-lg tap-target-large flex items-center justify-center sm:justify-start gap-1 whitespace-nowrap"
+              >
+                <X className="w-3.5 h-3.5 text-slate-600 flex-shrink-0" aria-hidden="true" />
+                <span>Clear</span>
+              </button>
+            </div>
           </div>
         )}
 
         {/* View Mode Toggle: Grid vs List */}
-        <div role="group" aria-label="Availability view mode" className="flex items-center bg-slate-200 p-1 rounded-xl text-xs font-bold ml-auto">
+        <div role="group" aria-label="Availability view mode" className="flex items-center bg-slate-200 p-1 rounded-xl text-xs font-bold w-full sm:w-auto sm:self-end lg:self-auto lg:ml-auto">
           <button
             type="button"
             aria-pressed={viewMode === 'grid'}
             onClick={() => setViewMode('grid')}
-            className={`px-3 py-1.5 rounded-lg flex items-center gap-1 transition-all ${
+            className={`flex-1 sm:flex-initial px-3 py-1.5 rounded-lg flex items-center justify-center gap-1 transition-all whitespace-nowrap ${
               viewMode === 'grid' ? 'bg-white text-sky-700 shadow-sm' : 'text-slate-600'
             }`}
           >
-            <Layers className="w-3.5 h-3.5" aria-hidden="true" /> Grid View
+            <Layers className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" /> Grid View
           </button>
           <button
             type="button"
             aria-pressed={viewMode === 'list'}
             onClick={() => setViewMode('list')}
-            className={`px-3 py-1.5 rounded-lg flex items-center gap-1 transition-all ${
+            className={`flex-1 sm:flex-initial px-3 py-1.5 rounded-lg flex items-center justify-center gap-1 transition-all whitespace-nowrap ${
               viewMode === 'list' ? 'bg-white text-sky-700 shadow-sm' : 'text-slate-600'
             }`}
           >
-            <ListFilter className="w-3.5 h-3.5" aria-hidden="true" /> List View (Easy)
+            <ListFilter className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" /> List View (Easy)
           </button>
         </div>
       </div>

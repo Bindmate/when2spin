@@ -266,25 +266,25 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
     <div className="min-h-screen flex flex-col bg-slate-50 pb-12">
       {/* Top Header */}
       <header className="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-xs">
-        <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
+        <div className="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2 sm:gap-4">
           <button
             type="button"
             onClick={() => router.push('/')}
-            className="flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-slate-900 transition-colors rounded-lg px-2 py-1"
+            className="flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-slate-900 transition-colors rounded-lg px-2 py-1 whitespace-nowrap flex-shrink-0"
           >
-            <ArrowLeft className="w-4 h-4" aria-hidden="true" /> Home
+            <ArrowLeft className="w-4 h-4 flex-shrink-0" aria-hidden="true" /> Home
           </button>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <TimezoneSelector
               selectedTimezone={displayTimezone}
               onChange={(tz) => setDisplayTimezone(tz)}
             />
             <button
               onClick={handleCopyLink}
-              className="bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow-sm transition-all tap-target-large cursor-pointer"
+              className="bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow-sm transition-all tap-target-large cursor-pointer whitespace-nowrap flex-shrink-0"
             >
-              {copied ? <Check className="w-4 h-4" aria-hidden="true" /> : <Copy className="w-4 h-4" aria-hidden="true" />}
+              {copied ? <Check className="w-4 h-4 flex-shrink-0" aria-hidden="true" /> : <Copy className="w-4 h-4 flex-shrink-0" aria-hidden="true" />}
               {copied ? 'Copied!' : 'Share Link'}
             </button>
           </div>
@@ -485,16 +485,16 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
 
             {/* Weight Painter Selector */}
             {isEditing && !deadlineInfo?.isExpired && (
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-2">
                 <div id="weight-painter-label" className="text-xs font-extrabold text-slate-700 uppercase">
                   Select Tool & Tap Grid/List:
                 </div>
-                <div role="group" aria-labelledby="weight-painter-label" className="flex items-center gap-2">
+                <div role="group" aria-labelledby="weight-painter-label" className="grid grid-cols-1 sm:grid-cols-3 gap-2 w-full sm:w-auto">
                   <button
                     type="button"
                     aria-pressed={activeWeight === 2}
                     onClick={() => setActiveWeight(2)}
-                    className={`px-4 py-2 rounded-xl text-xs font-extrabold transition-all border tap-target-large flex items-center gap-1.5 ${
+                    className={`px-4 py-2 rounded-xl text-xs font-extrabold transition-all border tap-target-large flex items-center justify-center sm:justify-start gap-1.5 whitespace-nowrap ${
                       activeWeight === 2
                         ? 'bg-emerald-500 border-emerald-600 text-white ring-2 ring-emerald-500/30 shadow-xs'
                         : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
@@ -513,7 +513,7 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
                     type="button"
                     aria-pressed={activeWeight === 1}
                     onClick={() => setActiveWeight(1)}
-                    className={`px-4 py-2 rounded-xl text-xs font-extrabold transition-all border tap-target-large flex items-center gap-1.5 ${
+                    className={`px-4 py-2 rounded-xl text-xs font-extrabold transition-all border tap-target-large flex items-center justify-center sm:justify-start gap-1.5 whitespace-nowrap ${
                       activeWeight === 1
                         ? 'bg-amber-400 border-amber-500 text-slate-900 ring-2 ring-amber-500/30 shadow-xs'
                         : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
@@ -532,7 +532,7 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
                     type="button"
                     aria-pressed={activeWeight === 0}
                     onClick={() => setActiveWeight(0)}
-                    className={`px-4 py-2 rounded-xl text-xs font-extrabold transition-all border tap-target-large flex items-center gap-1.5 ${
+                    className={`px-4 py-2 rounded-xl text-xs font-extrabold transition-all border tap-target-large flex items-center justify-center sm:justify-start gap-1.5 whitespace-nowrap ${
                       activeWeight === 0
                         ? 'bg-slate-700 border-slate-800 text-white shadow-xs'
                         : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'

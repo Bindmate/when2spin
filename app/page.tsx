@@ -120,18 +120,18 @@ export default function HomePage() {
   return (
     <div className="min-h-screen flex flex-col justify-between bg-gradient-to-b from-sky-50 via-slate-50 to-white">
       {/* Top Header */}
-      <header className="px-6 py-5 max-w-6xl mx-auto w-full flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <div className="w-10 h-10 rounded-2xl bg-sky-600 text-white font-black text-xl flex items-center justify-center shadow-lg shadow-sky-600/30">
+      <header className="px-4 sm:px-6 py-4 sm:py-5 max-w-6xl mx-auto w-full flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2 flex-shrink-0">
+          <div className="w-10 h-10 rounded-2xl bg-sky-600 text-white font-black text-xl flex items-center justify-center shadow-lg shadow-sky-600/30 flex-shrink-0">
             🎡
           </div>
-          <span className="text-2xl font-black tracking-tight text-slate-900">
+          <span className="text-2xl font-black tracking-tight text-slate-900 whitespace-nowrap">
             When2<span className="text-sky-600">Spin</span>
           </span>
         </div>
 
-        <div className="inline-flex items-center gap-2 bg-sky-100/80 text-sky-800 text-xs font-bold px-3.5 py-1.5 rounded-full">
-          <Zap className="w-3.5 h-3.5 text-sky-600" aria-hidden="true" /> Zero Friction • No Login
+        <div className="inline-flex items-center gap-1.5 bg-sky-100/80 text-sky-800 text-xs font-bold px-3 py-1.5 rounded-full whitespace-nowrap flex-shrink-0">
+          <Zap className="w-3.5 h-3.5 text-sky-600 flex-shrink-0" aria-hidden="true" /> Zero Friction • No Login
         </div>
       </header>
 
