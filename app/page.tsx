@@ -2,9 +2,10 @@
 
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Sparkles, Calendar, Clock, ArrowRight, Zap, ShieldCheck, Timer, MapPin, Hourglass, Briefcase, Moon, Sun, Monitor, Vote, SlidersHorizontal, X } from 'lucide-react';
-import { formatDateFriendly, formatTime12h, getLocalTimezone } from '@/lib/utils';
+import { Sparkles, Calendar, Clock, ArrowRight, Zap, ShieldCheck, Timer, MapPin, Hourglass, Briefcase, Moon, Sun, Monitor, Vote, SlidersHorizontal } from 'lucide-react';
+import { formatTime12h, getLocalTimezone } from '@/lib/utils';
 import { LocationType } from '@/lib/types';
+import { CustomDateCalendar } from '@/components/CustomDateCalendar';
 
 const TIME_OPTIONS: string[] = Array.from({ length: 48 }, (_, i) => {
   const mins = i * 30;
@@ -20,7 +21,7 @@ export default function HomePage() {
   const [title, setTitle] = useState('');
   const [datePreset, setDatePreset] = useState<'weekend' | 'week' | 'custom'>('weekend');
   const [customDates, setCustomDates] = useState<string[]>([]);
-  const [datePickerValue, setDatePickerValue] = useState('');
+  const [isCustomCalendarOpen, setIsCustomCalendarOpen] = useState(true);
   const [timePreset, setTimePreset] = useState<'work' | 'evening' | 'day' | 'custom'>('work');
   const [customTimeStart, setCustomTimeStart] = useState('09:00');
   const [customTimeEnd, setCustomTimeEnd] = useState('17:00');
@@ -33,21 +34,6 @@ export default function HomePage() {
   const [deadlinePreset, setDeadlinePreset] = useState<'none' | '24h' | '48h' | 'custom'>('none');
   const [customDeadline, setCustomDeadline] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
-
-  const todayIso = new Date().toISOString().split('T')[0];
-
-  const handleAddCustomDate = (dateStr: string) => {
-    if (!dateStr) return;
-    setCustomDates((prev) => {
-      if (prev.includes(dateStr) || prev.length >= 14) return prev;
-      return [...prev, dateStr].sort();
-    });
-    setDatePickerValue('');
-  };
-
-  const handleRemoveCustomDate = (dateStr: string) => {
-    setCustomDates((prev) => prev.filter((d) => d !== dateStr));
-  };
 
   // Helper to compute date arrays based on preset
   const getSelectedDates = (): string[] => {
@@ -264,7 +250,10 @@ export default function HomePage() {
                 <button
                   type="button"
                   aria-pressed={datePreset === 'custom'}
-                  onClick={() => setDatePreset('custom')}
+                  onClick={() => {
+                    setDatePreset('custom');
+                    setIsCustomCalendarOpen(true);
+                  }}
                   className={`p-3.5 rounded-2xl border-2 text-left transition-all tap-target-large ${
                     datePreset === 'custom'
                       ? 'border-sky-500 bg-sky-50/50 text-sky-900 font-bold shadow-xs'
@@ -277,48 +266,12 @@ export default function HomePage() {
               </div>
 
               {datePreset === 'custom' && (
-                <div className="mt-2.5 p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
-                  <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                    <label htmlFor="custom-date-picker" className="text-xs font-bold text-slate-700 flex-shrink-0">
-                      Add a date:
-                    </label>
-                    <input
-                      id="custom-date-picker"
-                      type="date"
-                      min={todayIso}
-                      value={datePickerValue}
-                      onChange={(e) => {
-                        setDatePickerValue(e.target.value);
-                        handleAddCustomDate(e.target.value);
-                      }}
-                      className="flex-1 px-3 py-2 rounded-xl border-2 border-slate-200 bg-white focus:border-sky-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 text-sm font-medium tap-target-large"
-                    />
-                  </div>
-                  {customDates.length > 0 ? (
-                    <div className="flex flex-wrap gap-1.5">
-                      {customDates.map((d) => (
-                        <span
-                          key={d}
-                          className="inline-flex items-center gap-1.5 bg-white border border-sky-200 text-sky-900 text-xs font-bold px-2.5 py-1.5 rounded-full"
-                        >
-                          {formatDateFriendly(d)}
-                          <button
-                            type="button"
-                            onClick={() => handleRemoveCustomDate(d)}
-                            aria-label={`Remove ${formatDateFriendly(d)}`}
-                            className="text-slate-500 hover:text-rose-600 rounded-full p-0.5 cursor-pointer"
-                          >
-                            <X className="w-3.5 h-3.5" aria-hidden="true" />
-                          </button>
-                        </span>
-                      ))}
-                    </div>
-                  ) : (
-                    <p className="text-xs text-slate-600">
-                      Tap the date picker above to add one or more dates (up to 14).
-                    </p>
-                  )}
-                </div>
+                <CustomDateCalendar
+                  selectedDates={customDates}
+                  onChange={setCustomDates}
+                  isOpen={isCustomCalendarOpen}
+                  onOpenChange={setIsCustomCalendarOpen}
+                />
               )}
             </div>
 

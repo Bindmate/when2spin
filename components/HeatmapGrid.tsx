@@ -50,8 +50,12 @@ export function HeatmapGrid({
   scores.forEach((s) => scoreMap.set(s.slotKey, s));
 
   const getConsecutiveSlotKeys = (dateStr: string, timeIndex: number): string[] => {
+    const startIdx =
+      timeIndex + slotsPerTap > timeSlots.length
+        ? Math.max(0, timeSlots.length - slotsPerTap)
+        : timeIndex;
     return timeSlots
-      .slice(timeIndex, timeIndex + slotsPerTap)
+      .slice(startIdx, startIdx + slotsPerTap)
       .map((t) => `${dateStr}T${t}`);
   };
 

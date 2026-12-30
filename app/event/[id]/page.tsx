@@ -124,6 +124,32 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
           next[key] = weight;
         }
       }
+
+      // When unchecking, remove any orphaned contiguous runs shorter than the meeting duration
+      if (weight === 0 && event) {
+        const timeSlots = generateTimeSlots(event.timeStart, event.timeEnd, event.timeInterval);
+        const minRun = Math.max(1, Math.ceil((event.durationMinutes || 30) / (event.timeInterval || 30)));
+        if (minRun > 1) {
+          for (const dateStr of event.dates) {
+            let run: string[] = [];
+            for (const timeStr of timeSlots) {
+              const slotKey = `${dateStr}T${timeStr}`;
+              if ((next[slotKey] || 0) > 0) {
+                run.push(slotKey);
+              } else {
+                if (run.length > 0 && run.length < minRun) {
+                  for (const orphan of run) delete next[orphan];
+                }
+                run = [];
+              }
+            }
+            if (run.length > 0 && run.length < minRun) {
+              for (const orphan of run) delete next[orphan];
+            }
+          }
+        }
+      }
+
       return next;
     });
   };
