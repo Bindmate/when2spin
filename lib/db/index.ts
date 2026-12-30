@@ -171,8 +171,9 @@ function throwForSupabaseError(
     );
   }
 
+  const detail = [code, msg].filter(Boolean).join(': ');
   throw new DatabaseError(
-    `Database error while trying to ${action}.`,
+    `Database error while trying to ${action} (${detail}).`,
     500,
     `Supabase ${action} failed (${code}): ${msg}`
   );
