@@ -18,7 +18,33 @@ export class DatabaseError extends Error {
 
 function cleanEnv(value?: string): string {
   if (!value) return '';
-  return value.trim().replace(/^['"]|['"]$/g, '').trim();
+  let cleaned = value.trim().replace(/^['"]+|['"]+$/g, '').trim();
+  // Handle accidental copy-paste of "KEY=value" into Vercel's value field
+  cleaned = cleaned.replace(/^(?:NEXT_PUBLIC_)?SUPABASE_[A-Z0-9_]*\s*=\s*/i, '');
+  return cleaned.trim().replace(/^['"]+|['"]+$/g, '').trim();
+}
+
+function normalizeSupabaseUrl(raw?: string): string {
+  const cleaned = cleanEnv(raw);
+  if (!cleaned) return '';
+
+  // Handle "db.<project-ref>.supabase.co" -> "https://<project-ref>.supabase.co"
+  const dbHostMatch = cleaned.match(/^(?:https?:\/\/)?db\.([a-z0-9-]+)\.supabase\.co\/?$/i);
+  if (dbHostMatch) {
+    return `https://${dbHostMatch[1]}.supabase.co`;
+  }
+
+  // Handle "<project-ref>.supabase.co" missing "https://"
+  if (/^[a-z0-9-]+\.supabase\.(?:co|in)(?:\/.*)?$/i.test(cleaned)) {
+    return `https://${cleaned.replace(/\/+$/, '')}`;
+  }
+
+  // Handle bare 20-char lowercase Supabase Project Reference ID
+  if (/^[a-z]{20}$/.test(cleaned)) {
+    return `https://${cleaned}.supabase.co`;
+  }
+
+  return cleaned.replace(/\/+$/, '');
 }
 
 function isServerlessRuntime(): boolean {
@@ -29,7 +55,7 @@ let supabaseClient: SupabaseClient | null = null;
 let cachedClientKey = '';
 
 function getSupabase(): SupabaseClient | null {
-  const supabaseUrl = cleanEnv(
+  const supabaseUrl = normalizeSupabaseUrl(
     process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL
   );
   const supabaseKey = cleanEnv(
@@ -53,8 +79,27 @@ function getSupabase(): SupabaseClient | null {
   }
 
   if (!/^https?:\/\//i.test(supabaseUrl)) {
+    if (/^postgres(?:ql)?:\/\//i.test(supabaseUrl)) {
+      throw new DatabaseError(
+        'NEXT_PUBLIC_SUPABASE_URL in Vercel is set to a PostgreSQL connection string (postgresql://...). Replace it with your HTTPS Project URL (https://<project-id>.supabase.co) from Supabase → Project Settings → Data API, then Redeploy.',
+        503
+      );
+    }
+    if (/^(?:eyJ|sb_(?:publishable|secret)_)/i.test(supabaseUrl)) {
+      throw new DatabaseError(
+        'NEXT_PUBLIC_SUPABASE_URL in Vercel contains an API key instead of the Project URL. Set NEXT_PUBLIC_SUPABASE_URL to https://<project-id>.supabase.co, then Redeploy.',
+        503
+      );
+    }
     throw new DatabaseError(
-      'Invalid Supabase Project URL in Environment Variables (must start with https://).',
+      'Invalid NEXT_PUBLIC_SUPABASE_URL in Vercel Environment Variables. Set it to https://<project-id>.supabase.co (from Supabase → Project Settings → Data API), then Redeploy.',
+      503
+    );
+  }
+
+  if (/your-project-id\.supabase\.co/i.test(supabaseUrl)) {
+    throw new DatabaseError(
+      'NEXT_PUBLIC_SUPABASE_URL in Vercel is still set to the placeholder URL. Replace it with your real https://<project-id>.supabase.co URL and Redeploy.',
       503
     );
   }
