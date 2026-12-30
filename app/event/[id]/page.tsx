@@ -360,12 +360,12 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
             <button
               type="button"
               onClick={() => setIsTourOpen(true)}
-              aria-label="Start Quick Tour"
+              aria-label="Open Quick Guide"
               className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 hover:text-sky-700 bg-slate-100 hover:bg-sky-50 border border-slate-200 hover:border-sky-300 px-2.5 sm:px-3 py-2 rounded-xl transition-all tap-target-large cursor-pointer whitespace-nowrap flex-shrink-0"
             >
               <HelpCircle className="w-4 h-4 text-slate-500 flex-shrink-0" aria-hidden="true" />
-              <span className="hidden sm:inline">Quick Tour</span>
-              <span className="sm:hidden">Tour</span>
+              <span className="hidden sm:inline">Quick Guide</span>
+              <span className="sm:hidden">Guide</span>
             </button>
             <TimezoneSelector
               selectedTimezone={displayTimezone}

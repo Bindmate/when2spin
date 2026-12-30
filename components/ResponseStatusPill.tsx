@@ -286,7 +286,7 @@ export function ResponseStatusPill({
             role="dialog"
             aria-modal="false"
             aria-label="Responded participants"
-            className="fixed inset-x-0 bottom-0 z-50 rounded-t-3xl sm:rounded-2xl sm:inset-auto sm:left-0 sm:top-full sm:mt-2 sm:w-80 bg-white border border-slate-200 shadow-2xl overflow-hidden max-h-[80vh] sm:max-h-[420px] flex flex-col"
+            className="fixed inset-x-0 bottom-0 z-50 rounded-t-3xl sm:absolute sm:inset-auto sm:left-0 sm:top-full sm:mt-2 sm:w-80 sm:rounded-2xl bg-white border border-slate-200 shadow-2xl overflow-hidden max-h-[80vh] sm:max-h-[420px] flex flex-col"
           >
             {/* Mobile Drag Handle */}
             <div className="sm:hidden flex justify-center pt-2.5 pb-1">
