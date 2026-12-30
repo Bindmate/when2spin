@@ -32,3 +32,25 @@
   -ms-user-select: none;
   user-select: none;
 }
+
+/* Subtle step transition (respects reduced motion) */
+@keyframes stepFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.step-transition {
+  animation: stepFadeIn 0.2s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .step-transition {
+    animation: none;
+  }
+}
