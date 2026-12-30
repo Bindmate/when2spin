@@ -1,11 +1,12 @@
 'use client';
 
 import React, { useEffect } from 'react';
-import { User, CalendarCheck2, CheckCircle2, X } from 'lucide-react';
+import { User, CalendarCheck2, CheckCircle2, X, Compass } from 'lucide-react';
 
 interface DashboardQuickTourProps {
   isOpen: boolean;
   onClose: () => void;
+  onStartTour?: () => void;
 }
 
 const GUIDE_STEPS = [
@@ -29,7 +30,7 @@ const GUIDE_STEPS = [
   },
 ];
 
-export function DashboardQuickTour({ isOpen, onClose }: DashboardQuickTourProps) {
+export function DashboardQuickTour({ isOpen, onClose, onStartTour }: DashboardQuickTourProps) {
   useEffect(() => {
     if (!isOpen) return;
 
@@ -101,13 +102,25 @@ export function DashboardQuickTour({ isOpen, onClose }: DashboardQuickTourProps)
           ))}
         </ol>
 
-        <button
-          type="button"
-          onClick={onClose}
-          className="mt-5 w-full bg-sky-600 hover:bg-sky-700 text-white font-bold py-3 px-5 rounded-2xl text-sm sm:text-base shadow-sm transition-all tap-target-large cursor-pointer"
-        >
-          Got it, let&apos;s start
-        </button>
+        <div className="mt-5 space-y-2">
+          <button
+            type="button"
+            onClick={onClose}
+            className="w-full bg-sky-600 hover:bg-sky-700 text-white font-bold py-3 px-5 rounded-2xl text-sm sm:text-base shadow-sm transition-all tap-target-large cursor-pointer"
+          >
+            Got it, let&apos;s start
+          </button>
+          {onStartTour && (
+            <button
+              type="button"
+              onClick={onStartTour}
+              className="w-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold py-2.5 px-5 rounded-2xl text-sm inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+            >
+              <Compass className="w-4 h-4 text-slate-600" aria-hidden="true" />
+              Take a quick tour
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );

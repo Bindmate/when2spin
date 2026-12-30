@@ -40,6 +40,7 @@ import { HeatmapGrid } from '@/components/HeatmapGrid';
 import { SpinWheelModal } from '@/components/SpinWheelModal';
 import { ResponseStatusPill } from '@/components/ResponseStatusPill';
 import { DashboardQuickTour } from '@/components/DashboardQuickTour';
+import { DashboardSpotlightTour } from '@/components/DashboardSpotlightTour';
 
 const DASHBOARD_TOUR_STORAGE_KEY = 'when2spin_dashboard_tour_seen';
 
@@ -66,8 +67,9 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
   const [isWheelOpen, setIsWheelOpen] = useState(false);
   const [tieOptions, setTieOptions] = useState<TieOption[]>([]);
 
-  // Dashboard Quick Tour state (strictly /event/[id])
+  // Dashboard Quick Guide & Interactive Spotlight Tour state (strictly /event/[id])
   const [isTourOpen, setIsTourOpen] = useState(false);
+  const [isSpotlightOpen, setIsSpotlightOpen] = useState(false);
 
   // Auto-open Quick Tour once on first visit after initial render settles
   useEffect(() => {
@@ -86,6 +88,20 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
 
   const handleCloseTour = () => {
     setIsTourOpen(false);
+    try {
+      localStorage.setItem(DASHBOARD_TOUR_STORAGE_KEY, 'true');
+    } catch {
+      // Ignore storage access errors
+    }
+  };
+
+  const handleStartSpotlightTour = () => {
+    handleCloseTour();
+    setIsSpotlightOpen(true);
+  };
+
+  const handleCloseSpotlightTour = () => {
+    setIsSpotlightOpen(false);
     try {
       localStorage.setItem(DASHBOARD_TOUR_STORAGE_KEY, 'true');
     } catch {
@@ -695,8 +711,18 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
         expectedParticipants={event.expectedParticipants ?? null}
       />
 
-      {/* First-Visit-Only Dashboard Quick Tour */}
-      <DashboardQuickTour isOpen={isTourOpen} onClose={handleCloseTour} />
+      {/* First-Visit-Only Dashboard Quick Guide */}
+      <DashboardQuickTour
+        isOpen={isTourOpen}
+        onClose={handleCloseTour}
+        onStartTour={handleStartSpotlightTour}
+      />
+
+      {/* Interactive 5-Step Spotlight Tour */}
+      <DashboardSpotlightTour
+        isOpen={isSpotlightOpen}
+        onClose={handleCloseSpotlightTour}
+      />
     </div>
   );
 }
