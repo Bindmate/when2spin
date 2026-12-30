@@ -359,17 +359,17 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
               )}
             </div>
 
-            <div className="flex flex-wrap items-center gap-4 text-xs text-slate-500 mt-3 font-medium">
+            <div className="flex flex-wrap items-center gap-4 text-xs text-slate-600 mt-3 font-medium">
               <span className="inline-flex items-center gap-1.5">
-                <Calendar className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
+                <Calendar className="w-3.5 h-3.5 text-slate-500" aria-hidden="true" />
                 {event.dates.length} Days Selected
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <Clock className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
+                <Clock className="w-3.5 h-3.5 text-slate-500" aria-hidden="true" />
                 {formatTime12h(event.timeStart)} - {formatTime12h(event.timeEnd)}
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <Users className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
+                <Users className="w-3.5 h-3.5 text-slate-500" aria-hidden="true" />
                 {responses.length} Participant{responses.length === 1 ? '' : 's'}
               </span>
             </div>

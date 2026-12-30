@@ -167,8 +167,8 @@ export default function HomePage() {
                 required
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="e.g. Board Game Night, Team Sync, Lunch"
-                className="w-full px-4 py-3.5 rounded-2xl border-2 border-slate-200 focus:outline-none focus:border-sky-500 focus:ring-4 focus:ring-sky-500/10 focus-visible:ring-2 focus-visible:ring-sky-600 text-base font-medium transition-all tap-target-large"
+                placeholder="e.g. Team Sync, Game Night"
+                className="w-full px-3.5 sm:px-4 py-3.5 rounded-2xl border-2 border-slate-200 focus:outline-none focus:border-sky-500 focus:ring-4 focus:ring-sky-500/10 focus-visible:ring-2 focus-visible:ring-sky-600 text-base font-medium transition-all tap-target-large"
               />
             </div>
 
@@ -202,7 +202,7 @@ export default function HomePage() {
                       : 'border-slate-200 hover:border-slate-300 text-slate-700 font-medium'
                   }`}
                 >
-                  <div className="text-xs text-slate-400 font-bold uppercase">Next 7 Days</div>
+                  <div className="text-xs text-slate-600 font-bold uppercase">Next 7 Days</div>
                   <div className="text-sm">Upcoming Week</div>
                 </button>
               </div>
@@ -228,7 +228,7 @@ export default function HomePage() {
                     <Briefcase className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
                     <span>Work</span>
                   </div>
-                  <div className="text-[10px] text-slate-400 mt-0.5">9 AM - 5 PM</div>
+                  <div className="text-xs text-slate-600 mt-0.5">9 AM - 5 PM</div>
                 </button>
 
                 <button
@@ -245,7 +245,7 @@ export default function HomePage() {
                     <Moon className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
                     <span>Evening</span>
                   </div>
-                  <div className="text-[10px] text-slate-400 mt-0.5">5 PM - 10 PM</div>
+                  <div className="text-xs text-slate-600 mt-0.5">5 PM - 10 PM</div>
                 </button>
 
                 <button
@@ -262,7 +262,7 @@ export default function HomePage() {
                     <Sun className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
                     <span>All Day</span>
                   </div>
-                  <div className="text-[10px] text-slate-400 mt-0.5">8 AM - 8 PM</div>
+                  <div className="text-xs text-slate-600 mt-0.5">8 AM - 8 PM</div>
                 </button>
               </div>
             </div>
@@ -407,7 +407,7 @@ export default function HomePage() {
               <Zap className="w-4 h-4" aria-hidden="true" />
             </div>
             <div className="text-xs font-bold text-slate-800">Zero Signup</div>
-            <div className="text-[11px] text-slate-500">Instant start</div>
+            <div className="text-xs text-slate-600">Instant start</div>
           </div>
 
           <div className="p-3">
@@ -415,7 +415,7 @@ export default function HomePage() {
               <Sparkles className="w-4 h-4" aria-hidden="true" />
             </div>
             <div className="text-xs font-bold text-slate-800">Spin Tie-Breaker</div>
-            <div className="text-[11px] text-slate-500">Instant decisions</div>
+            <div className="text-xs text-slate-600">Instant decisions</div>
           </div>
 
           <div className="p-3">
@@ -423,13 +423,13 @@ export default function HomePage() {
               <ShieldCheck className="w-4 h-4" aria-hidden="true" />
             </div>
             <div className="text-xs font-bold text-slate-800">Ephemeral Storage</div>
-            <div className="text-[11px] text-slate-500">Auto-cleans in 14d</div>
+            <div className="text-xs text-slate-600">Auto-cleans in 14d</div>
           </div>
         </div>
       </main>
 
       {/* Footer */}
-      <footer className="text-center py-6 text-xs text-slate-400">
+      <footer className="text-center py-6 px-4 text-xs text-slate-600">
         When2Spin • Ultra-lightweight & Grandma-Friendly Scheduling App
       </footer>
     </div>

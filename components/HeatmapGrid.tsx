@@ -143,7 +143,7 @@ export function HeatmapGrid({
               Highlighting contiguous blocks that fit a <strong>{formatDurationLabel(durationMinutes)}</strong> meeting.
             </span>
           </span>
-          <span className="text-[11px] text-sky-700 font-semibold">
+          <span className="text-xs text-sky-800 font-semibold">
             ★ Blue ring = Top contiguous match • Dashed = Shorter than {formatDurationLabel(durationMinutes)}
           </span>
         </div>
@@ -155,7 +155,7 @@ export function HeatmapGrid({
           <div className="inline-block min-w-full">
             {/* Header Dates */}
             <div className="flex border-b border-slate-200 pb-2">
-              <div className="w-20 flex-shrink-0 text-xs font-bold text-slate-400 pl-2 self-end">
+              <div className="w-20 flex-shrink-0 text-xs font-bold text-slate-600 pl-2 self-end">
                 Time
               </div>
               {dates.map((dateStr) => (
@@ -163,7 +163,7 @@ export function HeatmapGrid({
                   <div className="text-xs font-bold text-slate-800">
                     {formatDateFriendly(dateStr)}
                   </div>
-                  <div className="text-[10px] text-slate-400">{dateStr}</div>
+                  <div className="text-xs text-slate-600">{dateStr}</div>
                 </div>
               ))}
             </div>
@@ -173,7 +173,7 @@ export function HeatmapGrid({
               {timeSlots.map((timeStr) => (
                 <div key={timeStr} className="flex items-center py-1">
                   {/* Row Label */}
-                  <div className="w-20 flex-shrink-0 text-xs font-semibold text-slate-500 pl-2">
+                  <div className="w-20 flex-shrink-0 text-xs font-semibold text-slate-700 pl-2">
                     {formatTime12h(timeStr)}
                   </div>
 
@@ -183,7 +183,7 @@ export function HeatmapGrid({
                     const score = scoreMap.get(slotKey);
                     const userWeight = userAvailability[slotKey] || 0;
 
-                    let bgClass = 'bg-slate-100 border-slate-200 text-slate-400';
+                    let bgClass = 'bg-slate-100 border-slate-200 text-slate-600';
                     let label = '';
 
                     if (isEditing) {
@@ -194,7 +194,7 @@ export function HeatmapGrid({
                         bgClass = 'bg-amber-100 border-2 border-dashed border-amber-500 text-amber-950 font-bold shadow-xs';
                         label = '~ If Needed';
                       } else {
-                        bgClass = 'bg-slate-100 hover:bg-slate-200 border-slate-200 text-slate-400';
+                        bgClass = 'bg-slate-100 hover:bg-slate-200 border-slate-200 text-slate-600';
                         label = '+';
                       }
                     } else {
@@ -226,7 +226,7 @@ export function HeatmapGrid({
                           }
                         }
                       } else {
-                        bgClass = 'bg-slate-100 border-slate-200 text-slate-300';
+                        bgClass = 'bg-slate-100 border-slate-200 text-slate-500';
                         label = '-';
                       }
                     }
@@ -314,8 +314,8 @@ export function HeatmapGrid({
                             </span>
                           )}
                           {userWeight === 0 && (
-                            <span className="text-slate-400 inline-flex items-center gap-1.5">
-                              <span className="w-2.5 h-2.5 rounded-full bg-slate-200 border border-slate-300 flex-shrink-0" aria-hidden="true" />
+                            <span className="text-slate-600 inline-flex items-center gap-1.5">
+                              <span className="w-2.5 h-2.5 rounded-full bg-slate-200 border border-slate-400 flex-shrink-0" aria-hidden="true" />
                               <span>Tap to add</span>
                             </span>
                           )}
@@ -338,7 +338,7 @@ export function HeatmapGrid({
             <span className="font-bold">
               {formatDateFriendly(hoveredSlot.dateStr)} @ {hoveredSlot.displayTime}
             </span>
-            <span className="text-slate-400 hidden sm:inline">• Tap cell to see names</span>
+            <span className="text-slate-300 hidden sm:inline">• Tap cell to see names</span>
           </div>
           <div>
             <span className="text-emerald-400 font-bold">{hoveredSlot.preferredCount} Preferred</span>
@@ -465,7 +465,7 @@ export function HeatmapGrid({
                       ))}
                     </div>
                   ) : (
-                    <p className="text-xs text-slate-400 italic">Everyone is available!</p>
+                    <p className="text-xs text-slate-600 italic">Everyone is available!</p>
                   )}
                 </div>
               </div>
