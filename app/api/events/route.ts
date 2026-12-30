@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { createEvent } from '@/lib/db';
+import { createEvent, DatabaseError } from '@/lib/db';
 import { generateShortId, getLocalTimezone } from '@/lib/utils';
 import { EventData } from '@/lib/types';
 
@@ -59,6 +59,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ success: true, event });
   } catch (err: any) {
     console.error('Error creating event:', err);
+    if (err instanceof DatabaseError) {
+      return NextResponse.json({ error: err.userMessage }, { status: err.statusCode });
+    }
     return NextResponse.json(
       { error: 'Failed to create event' },
       { status: 500 }

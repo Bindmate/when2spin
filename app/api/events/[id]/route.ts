@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getEvent, getEventResponses, saveUserResponse } from '@/lib/db';
+import { DatabaseError, getEvent, getEventResponses, saveUserResponse } from '@/lib/db';
 
 export async function GET(
   request: Request,
@@ -16,6 +16,9 @@ export async function GET(
     return NextResponse.json({ event, responses });
   } catch (err) {
     console.error('Error getting event:', err);
+    if (err instanceof DatabaseError) {
+      return NextResponse.json({ error: err.userMessage }, { status: err.statusCode });
+    }
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }
 }
@@ -58,6 +61,9 @@ export async function POST(
     return NextResponse.json({ success: true, userResponse: saved, responses: updatedResponses });
   } catch (err) {
     console.error('Error saving response:', err);
+    if (err instanceof DatabaseError) {
+      return NextResponse.json({ error: err.userMessage }, { status: err.statusCode });
+    }
     return NextResponse.json({ error: 'Failed to save response' }, { status: 500 });
   }
 }

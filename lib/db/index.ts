@@ -1,28 +1,161 @@
 import fs from 'fs';
+import os from 'os';
 import path from 'path';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { EventData, UserResponse } from '../types';
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const supabaseKey =
-  process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+export class DatabaseError extends Error {
+  userMessage: string;
+  statusCode: number;
+
+  constructor(userMessage: string, statusCode = 500, internalMessage?: string) {
+    super(internalMessage || userMessage);
+    this.name = 'DatabaseError';
+    this.userMessage = userMessage;
+    this.statusCode = statusCode;
+  }
+}
+
+function cleanEnv(value?: string): string {
+  if (!value) return '';
+  return value.trim().replace(/^['"]|['"]$/g, '').trim();
+}
+
+function isServerlessRuntime(): boolean {
+  return Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
+}
 
 let supabaseClient: SupabaseClient | null = null;
+let cachedClientKey = '';
+
 function getSupabase(): SupabaseClient | null {
-  if (!supabaseUrl || !supabaseKey) return null;
-  if (!supabaseClient) {
+  const supabaseUrl = cleanEnv(
+    process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL
+  );
+  const supabaseKey = cleanEnv(
+    process.env.SUPABASE_SERVICE_ROLE_KEY ||
+      process.env.SUPABASE_SECRET_KEY ||
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+      process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+      process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY ||
+      process.env.SUPABASE_ANON_KEY ||
+      process.env.SUPABASE_PUBLISHABLE_KEY
+  );
+
+  if (!supabaseUrl || !supabaseKey) {
+    if (isServerlessRuntime()) {
+      throw new DatabaseError(
+        'Database is not connected on Vercel. Add NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in Vercel → Settings → Environment Variables, then Redeploy.',
+        503
+      );
+    }
+    return null;
+  }
+
+  if (!/^https?:\/\//i.test(supabaseUrl)) {
+    throw new DatabaseError(
+      'Invalid Supabase Project URL in Environment Variables (must start with https://).',
+      503
+    );
+  }
+
+  const nextCacheKey = `${supabaseUrl}::${supabaseKey}`;
+  if (!supabaseClient || cachedClientKey !== nextCacheKey) {
     supabaseClient = createClient(supabaseUrl, supabaseKey, {
       auth: { persistSession: false },
     });
+    cachedClientKey = nextCacheKey;
   }
   return supabaseClient;
 }
 
+function throwForSupabaseError(
+  action: string,
+  error: { code?: string; message?: string }
+): never {
+  const code = error.code || '';
+  const msg = error.message || 'Unknown Supabase error';
+  const lower = msg.toLowerCase();
+
+  if (
+    code === '42P01' ||
+    code === '42703' ||
+    code === 'PGRST204' ||
+    code === 'PGRST205' ||
+    lower.includes('does not exist') ||
+    lower.includes('schema cache') ||
+    lower.includes('could not find')
+  ) {
+    throw new DatabaseError(
+      'Supabase database tables are not set up yet. Open Supabase → SQL Editor, paste lib/db/schema.sql, and click Run.',
+      503,
+      `Supabase ${action} schema error (${code}): ${msg}`
+    );
+  }
+
+  if (
+    code === '42501' ||
+    lower.includes('row-level security') ||
+    lower.includes('permission denied')
+  ) {
+    throw new DatabaseError(
+      'Supabase Row Level Security blocked this action. Re-run lib/db/schema.sql in Supabase SQL Editor (or use SUPABASE_SERVICE_ROLE_KEY in Vercel).',
+      503,
+      `Supabase ${action} RLS error (${code}): ${msg}`
+    );
+  }
+
+  if (
+    lower.includes('invalid api key') ||
+    lower.includes('jwt') ||
+    lower.includes('apikey') ||
+    lower.includes('unauthorized')
+  ) {
+    throw new DatabaseError(
+      'Invalid Supabase API key in Vercel Environment Variables. Check your Supabase key and Redeploy.',
+      503,
+      `Supabase ${action} auth error (${code}): ${msg}`
+    );
+  }
+
+  if (lower.includes('fetch failed') || lower.includes('enotfound')) {
+    throw new DatabaseError(
+      'Could not reach Supabase. Verify NEXT_PUBLIC_SUPABASE_URL in Vercel Environment Variables and check that your Supabase project is active.',
+      503,
+      `Supabase ${action} network error: ${msg}`
+    );
+  }
+
+  throw new DatabaseError(
+    `Database error while trying to ${action}.`,
+    500,
+    `Supabase ${action} failed (${code}): ${msg}`
+  );
+}
+
 // ============================================================================
-// Local JSON Fallback (Used automatically when Supabase env vars are not set)
+// Local JSON Fallback (Used automatically in local dev when Supabase isn't set)
 // ============================================================================
-const dataDir = path.join(process.cwd(), '.data');
-const dbFilePath = path.join(dataDir, 'when2spin_data.json');
+let resolvedDataDir: string | null = null;
+
+function getDbFilePath(): string {
+  if (!resolvedDataDir) {
+    const preferredDir = path.join(process.cwd(), '.data');
+    try {
+      if (!fs.existsSync(preferredDir)) {
+        fs.mkdirSync(preferredDir, { recursive: true });
+      }
+      resolvedDataDir = preferredDir;
+    } catch {
+      const fallbackDir = path.join(os.tmpdir(), 'when2spin-data');
+      if (!fs.existsSync(fallbackDir)) {
+        fs.mkdirSync(fallbackDir, { recursive: true });
+      }
+      resolvedDataDir = fallbackDir;
+    }
+  }
+  return path.join(resolvedDataDir, 'when2spin_data.json');
+}
 
 interface DatabaseSchema {
   events: EventData[];
@@ -30,9 +163,7 @@ interface DatabaseSchema {
 }
 
 function ensureDbFile(): DatabaseSchema {
-  if (!fs.existsSync(dataDir)) {
-    fs.mkdirSync(dataDir, { recursive: true });
-  }
+  const dbFilePath = getDbFilePath();
 
   if (!fs.existsSync(dbFilePath)) {
     const initial: DatabaseSchema = { events: [], responses: [] };
@@ -53,6 +184,7 @@ function ensureDbFile(): DatabaseSchema {
 
 function saveDb(data: DatabaseSchema) {
   try {
+    const dbFilePath = getDbFilePath();
     const tmpPath = `${dbFilePath}.tmp`;
     fs.writeFileSync(tmpPath, JSON.stringify(data, null, 2), 'utf-8');
     fs.renameSync(tmpPath, dbFilePath);
@@ -150,7 +282,7 @@ export async function createEvent(event: EventData): Promise<EventData> {
       created_at: event.createdAt,
       expires_at: event.expiresAt,
     });
-    if (error) throw new Error(`Supabase createEvent failed: ${error.message}`);
+    if (error) throwForSupabaseError('create event', error);
     return event;
   }
 
@@ -166,10 +298,7 @@ export async function getEvent(id: string): Promise<EventData | null> {
 
   if (sb) {
     const { data, error } = await sb.from('events').select('*').eq('id', id).maybeSingle();
-    if (error) {
-      console.error('Supabase getEvent error:', error.message);
-      return null;
-    }
+    if (error) throwForSupabaseError('load event', error);
     return data ? mapRowToEvent(data) : null;
   }
 
@@ -185,10 +314,7 @@ export async function getEventResponses(eventId: string): Promise<UserResponse[]
       .from('responses')
       .select('*')
       .eq('event_id', eventId);
-    if (error) {
-      console.error('Supabase getEventResponses error:', error.message);
-      return [];
-    }
+    if (error) throwForSupabaseError('load responses', error);
     return (data || []).map(mapRowToResponse);
   }
 
@@ -207,12 +333,14 @@ export async function saveUserResponse(
   const sb = getSupabase();
 
   if (sb) {
-    const { data: existing } = await sb
+    const { data: existing, error: lookupError } = await sb
       .from('responses')
       .select('id')
       .eq('event_id', eventId)
       .ilike('user_name', userName)
       .maybeSingle();
+
+    if (lookupError) throwForSupabaseError('save response', lookupError);
 
     const id = existing ? existing.id : Math.random().toString(36).substring(2, 10);
 
@@ -225,7 +353,7 @@ export async function saveUserResponse(
           updated_at: updatedAt,
         })
         .eq('id', id);
-      if (error) throw new Error(`Supabase update response failed: ${error.message}`);
+      if (error) throwForSupabaseError('update response', error);
     } else {
       const { error } = await sb.from('responses').insert({
         id,
@@ -235,7 +363,7 @@ export async function saveUserResponse(
         format_vote: formatVote || null,
         updated_at: updatedAt,
       });
-      if (error) throw new Error(`Supabase insert response failed: ${error.message}`);
+      if (error) throwForSupabaseError('save response', error);
     }
 
     return {

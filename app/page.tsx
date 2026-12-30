@@ -107,13 +107,13 @@ export default function HomePage() {
       if (data.success && data.event) {
         router.push(`/event/${data.event.id}`);
       } else {
-        alert(data.error || 'Failed to create event');
         setIsSubmitting(false);
+        alert(data.error || 'Failed to create event');
       }
     } catch (err) {
       console.error(err);
-      alert('An error occurred');
       setIsSubmitting(false);
+      alert('An error occurred');
     }
   };
 
